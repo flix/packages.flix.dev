@@ -1,0 +1,75 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PackageList from '../components/PackageList.astro';
+import Topics from '../components/Topics.astro';
+import { packages, topics } from '../lib/packages';
+import { BOOK } from '../lib/site';
+
+const placeholder =
+  packages.length === 1 ? 'Search 1 package' : 'Search ' + packages.length + ' packages';
+---
+<Layout
+  title="Flix Packages"
+  description="Find packages for the Flix programming language: libraries published on GitHub that you add to a project with flix install."
+>
+  <div class="container">
+    <div class="row mb-3">
+      <div class="col">
+        <h1>Flix Packages</h1>
+        <p>
+          Libraries for the <a href="https://flix.dev/">Flix programming language</a>.
+          A Flix package is published on GitHub and named by its repository. Add
+          one to a project with <code>flix install &lt;owner&gt;/&lt;repo&gt;</code>,
+          as described in <a href={BOOK + '/using-dependencies.html'}>Using Dependencies</a>.
+        </p>
+
+        {
+          packages.length === 0 ? (
+            <p class="text-muted">No packages are listed yet.</p>
+          ) : (
+            <>
+              {/* Without the script the two controls do nothing and the list
+                  below is simply all of it, in the order of the first option. */}
+              <form class="row g-2 mb-3" role="search" data-package-filter>
+                <div class="col-sm">
+                  <input
+                    class="form-control"
+                    type="search"
+                    placeholder={placeholder}
+                    aria-label="Search packages"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="col-sm-auto">
+                  <select class="form-select" aria-label="Sort packages">
+                    <option value="downloads">Most downloaded</option>
+                    <option value="released">Recently released</option>
+                    <option value="stars">Most stars</option>
+                    <option value="name">Name</option>
+                  </select>
+                </div>
+              </form>
+
+              {topics.length > 0 && (
+                <div class="mb-3">
+                  <Topics topics={topics} />
+                </div>
+              )}
+
+              <PackageList packages={packages} />
+              <p class="text-muted" data-package-none hidden>No package matches the search.</p>
+            </>
+          )
+        }
+
+        <p class="small text-muted mb-0">
+          Is a package missing? <a href="/about/">Get it listed</a>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import "../scripts/package-filter.ts";
+  </script>
+</Layout>

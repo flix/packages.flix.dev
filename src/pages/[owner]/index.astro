@@ -1,0 +1,36 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Layout from '../../layouts/Layout.astro';
+import PackageList from '../../components/PackageList.astro';
+import { packages, type Package } from '../../lib/packages';
+
+// One page per owner that has a listed package: /flix/.
+export const getStaticPaths = (() =>
+  [...new Set(packages.map((pkg) => pkg.owner))].map((owner) => ({
+    params: { owner },
+    props: { owner, owned: packages.filter((pkg) => pkg.owner === owner) },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  owner: string;
+  owned: Package[];
+}
+
+const { owner, owned } = Astro.props;
+---
+<Layout
+  title={owner + ' | Flix Packages'}
+  description={'Flix packages published by ' + owner + ' on GitHub.'}
+>
+  <div class="container">
+    <div class="row mb-3">
+      <div class="col">
+        <h1>{owner}</h1>
+        <p>
+          Flix packages published by <a href={'https://github.com/' + owner}>{owner}</a> on GitHub.
+        </p>
+        <PackageList packages={owned} />
+      </div>
+    </div>
+  </div>
+</Layout>

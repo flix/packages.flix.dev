@@ -1,0 +1,39 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Layout from '../../layouts/Layout.astro';
+import PackageList from '../../components/PackageList.astro';
+import { packages, topics, type Package } from '../../lib/packages';
+
+// One page per topic that a listed package carries: /topics/parsing/. Under
+// /topics/ because that cannot be the name of an owner -- GitHub keeps the
+// word for itself -- so no package page can ever want the same address.
+export const getStaticPaths = (() =>
+  topics.map((topic) => ({
+    params: { topic },
+    props: { topic, tagged: packages.filter((pkg) => pkg.topics.includes(topic)) },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  topic: string;
+  tagged: Package[];
+}
+
+const { topic, tagged } = Astro.props;
+---
+<Layout
+  title={topic + ' | Flix Packages'}
+  description={'Flix packages with the topic ' + topic + '.'}
+>
+  <div class="container">
+    <div class="row mb-3">
+      <div class="col">
+        <h1>{topic}</h1>
+        <p>
+          Flix packages whose repository has the
+          topic <a href={'https://github.com/topics/' + topic}>{topic}</a> on GitHub.
+        </p>
+        <PackageList packages={tagged} />
+      </div>
+    </div>
+  </div>
+</Layout>

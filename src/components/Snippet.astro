@@ -1,0 +1,15 @@
+---
+interface Props {
+  code: string;
+}
+
+const { code } = Astro.props;
+---
+
+{/* Something to copy into a terminal or a manifest. Not highlighted: it is a
+    line or two, and the colours would say nothing. */}
+<div class="code-snippet-frame">
+  <div class="code-snippet-code">
+    <pre>{code}</pre>
+  </div>
+</div>

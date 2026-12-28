@@ -1,0 +1,359 @@
+/* The palette, the page card, the navbar, and the theme toggle are flix.dev's,
+   carried over from its src/styles/global.css so that the two sites read as
+   one. A change to any of them belongs there first. What is this site's own
+   starts at "Packages" below. */
+
+/* Cross-fade same-origin navigations instead of flashing white. Browsers
+   without cross-document view transitions ignore this and keep plain full-page
+   loads. */
+@view-transition {
+    navigation: auto;
+}
+
+@media (prefers-reduced-motion) {
+    @view-transition {
+        navigation: none;
+    }
+}
+
+/* The Flix red. It exists at two strengths because one value cannot do both
+   jobs: #cf4647 is the mark's own colour and reads correctly in shapes, but as
+   text on white it only reaches 4.5:1, right on the limit. Darkening it 20%
+   gives 6.5:1, so anything made of words uses that instead. */
+:root {
+    --flix-red: #cf4647;
+
+    /* The surfaces: the page behind the card, the navbar, and the code blocks.
+       The card itself is Bootstrap's --bs-body-bg. */
+    --flix-bg-page: #efefef;
+    --flix-bg-navbar: #212529;
+    --flix-bg-code: #f7f7f7;
+
+    --bs-primary: #a63839;
+    --bs-primary-rgb: 166, 56, 57;
+    --bs-link-color-rgb: 166, 56, 57;
+    --bs-link-hover-color-rgb: 124, 42, 43;
+
+    --bs-success: #008938;
+    --bs-success-rgb: 0, 137, 56;
+}
+
+/* Bootstrap 5.3's dark palette is driven entirely by this attribute, which the
+   inline script in Layout.astro sets. Scoped to :root rather than a bare
+   [data-bs-theme="dark"] because the navbar carries the same attribute
+   permanently -- an unscoped rule would re-declare the palette inside it in
+   light mode too. The reds and greens are the light ones taken the other way,
+   to hold the same contrast on the dark card. */
+:root[data-bs-theme="dark"] {
+    --flix-bg-page: #16181b;
+    --flix-bg-navbar: #2b3035;
+    --flix-bg-code: #1a1d20;
+
+    --bs-primary: #ef8b8c;
+    --bs-primary-rgb: 239, 139, 140;
+    --bs-link-color-rgb: 239, 139, 140;
+    --bs-link-hover-color-rgb: 244, 166, 167;
+
+    --bs-success: #00b34a;
+    --bs-success-rgb: 0, 179, 74;
+}
+
+body {
+    font-family: 'Open Sans', sans-serif;
+    overflow-y: scroll;
+    background-color: var(--flix-bg-page);
+}
+
+/* Matching Bootstrap's own `h1, .h1` pairing keeps the utility classes in step
+   with the elements. */
+h1, .h1 {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+}
+
+h2, .h2 {
+    font-size: 1.7rem;
+    margin-bottom: 0.75rem;
+}
+
+h3, .h3 {
+    font-size: 1.6rem;
+    margin-bottom: 0.75rem;
+}
+
+h4, .h4 {
+    font-size: 1.5rem;
+}
+
+.menu {
+    /* Bleed the navbar back out over the container's padding so it spans the
+       full width of the page card. */
+    margin-left: calc(var(--bs-gutter-x) * -0.5);
+    margin-right: calc(var(--bs-gutter-x) * -0.5);
+    /* Bootstrap 5 zeroes the navbar's own horizontal padding. Restoring it
+       keeps the nav links roughly aligned with the page content below. */
+    --bs-navbar-padding-x: 1rem;
+    /* The navbar is identical on every page; naming it lifts it out of the
+       root cross-fade so it holds still during transitions. */
+    view-transition-name: navbar;
+    /* Its own surface rather than .bg-dark, which in dark mode is the colour of
+       the card the bar sits on. */
+    background-color: var(--flix-bg-navbar);
+}
+
+/* Bootstrap 5 adds an xxl breakpoint that widens .container to 1320px. Hold
+   the page at the width flix.dev has. */
+@media (min-width: 1400px) {
+    .container {
+        max-width: 1140px;
+    }
+}
+
+.page {
+    background-color: var(--bs-body-bg);
+    min-height: 95vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* The card is 95vh tall whatever it holds, so on a short page the footer would
+   otherwise sit wherever the content happened to stop. Letting main absorb the
+   slack pins it to the bottom edge instead. */
+.page > main {
+    flex: 1;
+}
+
+/* Mark the current page with the brand red as well as weight and brightness.
+   Every link carries the transparent border so the active one does not shift
+   the row by 3px. Only once the navbar has expanded: in the collapsed menu the
+   links stack, and a rule under one of them reads as a divider. */
+@media (min-width: 992px) {
+    .navbar-nav .nav-link {
+        border-bottom: 3px solid transparent;
+    }
+
+    .navbar-nav .nav-link.active {
+        border-bottom-color: var(--flix-red);
+    }
+
+    /* 700 is wider than 400, so bolding the active link would push every item
+       after it to the right. Each link carries an invisible bold copy of its
+       own label, which sets the width for both states. visibility is what
+       keeps that copy out of the accessibility tree. */
+    .navbar-nav .nav-link::after {
+        content: attr(data-label);
+        display: block;
+        font-weight: 700;
+        height: 0;
+        overflow: hidden;
+        visibility: hidden;
+    }
+}
+
+/* The toggle sits among the nav links and should read as one of them rather
+   than as a control, so it carries no box, and takes the navbar's colours. */
+.theme-toggle {
+    --bs-btn-color: var(--bs-navbar-color);
+    --bs-btn-hover-color: var(--bs-navbar-hover-color);
+    border: 0;
+}
+
+.theme-toggle:focus-visible {
+    color: var(--bs-navbar-active-color);
+    outline: 2px solid var(--bs-navbar-active-color);
+    outline-offset: 2px;
+}
+
+/* Only one of the two icons in the toggle is ever shown, and which one cannot
+   be decided at build time. Both ship, and the attribute picks. :not() so that
+   with the script blocked and no attribute set at all the moon still shows
+   against the light theme the page falls back to. */
+:root:not([data-bs-theme="dark"]) .theme-toggle-to-light,
+:root[data-bs-theme="dark"] .theme-toggle-to-dark {
+    display: none;
+}
+
+/* ---- Packages ---------------------------------------------------------- */
+
+/* One stack for everything set in a fixed width, the one flix.dev sets its
+   snippets in. */
+.code-snippet-code pre,
+.readme pre,
+.readme code {
+    font-family:
+        Monaco, Menlo, "Ubuntu Mono", Consolas, "Source Code Pro",
+        source-code-pro, monospace;
+}
+
+/* A line to copy: the install command, the manifest entry. */
+.code-snippet-frame {
+    margin-bottom: 1rem;
+}
+
+.code-snippet-code {
+    padding: 0.7em 1em 0;
+    background-color: var(--flix-bg-code);
+}
+
+/* The <pre> scrolls rather than its frame, so that the side padding stays put
+   as a gutter instead of scrolling away with the text. overflow-y is stated
+   because left at `visible` beside a non-visible x it is promoted to `auto`,
+   and the horizontal scrollbar then takes just enough height to summon a
+   vertical one. The bottom padding is where that scrollbar sits. */
+.code-snippet-code pre {
+    margin: 0;
+    padding-bottom: 0.7em;
+    overflow-x: auto;
+    overflow-y: hidden;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+/* A topic is a link that looks like a label. Bootstrap's .badge supplies the
+   shape and leaves the colours to these two tokens. */
+.topic {
+    --bs-badge-color: var(--bs-primary);
+    --bs-badge-font-weight: 400;
+    background-color: rgba(var(--bs-primary-rgb), 0.1);
+    text-decoration: none;
+}
+
+.topic:hover {
+    background-color: rgba(var(--bs-primary-rgb), 0.2);
+}
+
+/* The rows of the sidebar on a package page: an icon, then what it stands for.
+   The icon is held at the top of a row that wraps, and kept from shrinking
+   when the text beside it is long. */
+.facts li {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+}
+
+.facts svg {
+    flex: none;
+    margin-top: 0.3em;
+    color: var(--bs-secondary-color);
+}
+
+/* A package can have any number of releases, and the list of them sits above
+   other things on a phone. It scrolls inside a box instead of pushing them
+   down. */
+.versions {
+    max-height: 21rem;
+    overflow-y: auto;
+}
+
+/* ---- README ------------------------------------------------------------ */
+
+/* The README is HTML this site did not write, rendered from Markdown by
+   src/lib/readme.ts. It arrives with no classes of ours on it, so everything
+   here is addressed by element. */
+.readme {
+    overflow-wrap: break-word;
+}
+
+.readme > :first-child {
+    margin-top: 0;
+}
+
+/* A step down from the page's own headings: the page already has an <h1>, the
+   name of the package, and the README's title should not outweigh it. */
+.readme h1 {
+    font-size: 1.7rem;
+}
+
+.readme h2 {
+    font-size: 1.4rem;
+}
+
+.readme h3 {
+    font-size: 1.2rem;
+}
+
+.readme h4,
+.readme h5,
+.readme h6 {
+    font-size: 1rem;
+}
+
+.readme h1,
+.readme h2,
+.readme h3,
+.readme h4,
+.readme h5,
+.readme h6 {
+    margin-top: 1.5rem;
+    font-weight: 700;
+}
+
+.readme h1,
+.readme h2 {
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+/* A screenshot is as wide as it was taken; the column is not. */
+.readme img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Shiki writes the colours of a block inline: the light theme in `color` and
+   `background-color`, the dark one in custom properties beside them. The
+   background is taken from the site instead, in both themes, and the text
+   colour is switched to the dark one here. !important because inline styles
+   are what is being overridden. */
+.readme pre {
+    padding: 0.9em 1.2em;
+    background-color: var(--flix-bg-code) !important;
+    overflow-x: auto;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+:root[data-bs-theme="dark"] .readme .shiki,
+:root[data-bs-theme="dark"] .readme .shiki span {
+    color: var(--shiki-dark) !important;
+}
+
+/* Code in a sentence. Bootstrap colours it pink, which is a lot in a README
+   that names a function in every line; a tinted ground sets it apart instead. */
+.readme :not(pre) > code {
+    padding: 0.15em 0.35em;
+    border-radius: 0.25rem;
+    background-color: var(--flix-bg-code);
+    color: inherit;
+    font-size: 0.85em;
+}
+
+.readme pre code {
+    font-size: inherit;
+}
+
+/* A wide table scrolls by itself rather than widening the page. */
+.readme table {
+    display: block;
+    max-width: 100%;
+    margin-bottom: 1rem;
+    overflow-x: auto;
+}
+
+.readme th,
+.readme td {
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--bs-border-color);
+}
+
+.readme blockquote {
+    padding-left: 1rem;
+    border-left: 0.25rem solid var(--bs-border-color);
+    color: var(--bs-secondary-color);
+}
+
+/* A task list is a list whose markers are its checkboxes. */
+.readme .contains-task-list {
+    padding-left: 1.5rem;
+    list-style: none;
+}

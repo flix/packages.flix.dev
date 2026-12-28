@@ -1,0 +1,19 @@
+# dependencies
+/node_modules
+
+# production
+/dist
+
+# misc
+.DS_Store
+.idea/
+
+# generated
+.astro/
+
+# fetched on build from elsewhere; see build-scripts/
+src/grammars/flix.tmLanguage.json
+src/data/packages.json
+
+# release manifests kept between builds; see build-scripts/fetchPackages.mjs
+/.cache

@@ -1,0 +1,13 @@
+# The packages listed on packages.flix.dev.
+#
+# A package is named by the GitHub repository it is published from, written as
+# "<owner>/<repo>" -- the same name `flix install` takes. To list a package, add
+# its repository below and open a pull request.
+#
+# A repository is listed once it has at least one valid release: a GitHub release
+# tagged v<major>.<minor>.<patch> that holds both `package.fpkg` and `flix.toml`,
+# which is what `flix release` publishes. An entry without one is skipped, with a
+# warning, when the site is built.
+packages = [
+    "flix/extras",
+]

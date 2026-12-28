@@ -1,0 +1,248 @@
+---
+import 'bootstrap/dist/css/bootstrap.min.css';
+// 700 is not optional: Bootstrap sets every heading to 500 and the site leans
+// on fw-bold and <strong>, which the browser would otherwise fake by smearing
+// the regular weight. The two Latin subsets are the ones flix.dev ships; a
+// README in another script falls back to the visitor's own fonts.
+import '@fontsource/open-sans/latin-400.css';
+import '@fontsource/open-sans/latin-ext-400.css';
+import '@fontsource/open-sans/latin-700.css';
+import '@fontsource/open-sans/latin-ext-700.css';
+
+import { Icon } from 'astro-icon/components';
+import FlixMark from '../components/FlixMark.astro';
+import { formatDateTime } from '../lib/format';
+import { generatedAt } from '../lib/packages';
+import { BOOK, SITE_REPO } from '../lib/site';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Keep the page out of the index. Also drops the canonical link, which a
+      non-indexable page should not claim. */
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+const currentPath = Astro.url.pathname;
+const canonicalURL = new URL(currentPath, Astro.site);
+// Social cards need an absolute URL; relative paths are ignored by every scraper.
+const ogImageURL = new URL('/og.png', Astro.site);
+
+const navLinks = [
+  { href: '/', label: 'Packages' },
+  { href: '/about/', label: 'About' },
+  { href: BOOK + '/build-and-packages.html', label: 'Documentation' },
+  { href: 'https://flix.dev/', label: 'flix.dev' },
+];
+
+const footerGroups = [
+  {
+    title: 'Packages',
+    links: [
+      { href: '/', label: 'All Packages' },
+      { href: '/about/', label: 'List a Package' },
+      { href: BOOK + '/using-dependencies.html', label: 'Using Dependencies' },
+      { href: BOOK + '/trusting-dependencies.html', label: 'Trusting Dependencies' },
+      { href: BOOK + '/publishing-a-package.html', label: 'Publishing a Package' },
+    ],
+  },
+  {
+    title: 'Flix',
+    links: [
+      { href: 'https://flix.dev/', label: 'flix.dev' },
+      { href: BOOK + '/', label: 'Programming Flix' },
+      { href: 'https://api.flix.dev/', label: 'Standard Library' },
+      { href: 'https://play.flix.dev/', label: 'Playground' },
+      { href: 'https://blog.flix.dev/', label: 'Blog' },
+    ],
+  },
+  {
+    title: 'Community',
+    links: [
+      { href: 'https://github.com/flix/flix', label: 'GitHub' },
+      { href: 'https://flix.zulipchat.com/', label: 'Zulip' },
+      { href: SITE_REPO, label: 'Website source' },
+    ],
+  },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    {/* First thing in the head, and is:inline so it stays here rather than
+        being bundled into a deferred module: it has to have set the attribute
+        before the first paint, and a deferred script runs after it, which is
+        the flash of the wrong theme this exists to prevent.
+
+        The key is the one flix.dev stores its theme under. Storage is per
+        origin, so the two sites do not actually share the choice; the name is
+        kept the same so that the two scripts stay copies of each other. */}
+    <script is:inline>
+      (() => {
+        let stored = null;
+        try {
+          stored = localStorage.getItem("theme");
+        } catch {}
+        const theme =
+          stored === "light" || stored === "dark"
+            ? stored
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+        document.documentElement.setAttribute("data-bs-theme", theme);
+      })();
+    </script>
+
+    {/* Covers the gap before the stylesheet applies, and tells the browser to
+        draw the scrollbar and any form controls to match. */}
+    <meta name="color-scheme" content="light dark" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex, follow" />
+      ) : (
+        <link rel="canonical" href={canonicalURL} />
+      )
+    }
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Flix Packages" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Flix — a powerful effect-oriented programming language"
+    />
+
+    {/* Title, description, and image fall back to the og: tags above. */}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@flixlang" />
+
+    <link href="/favicon.png" rel="icon">
+  </head>
+  <body>
+    <div class="container page">
+      <header>
+        {/* data-bs-theme has to sit on the .navbar itself: Bootstrap keys the
+            light-on-dark link and toggler colours off .navbar[data-bs-theme="dark"].
+            It says nothing about the background, which .menu paints. */}
+        <nav class="navbar navbar-expand-lg menu shadow-sm mb-4" data-bs-theme="dark" aria-label="Main">
+          <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+              <FlixMark size={24} />
+              Flix Packages
+            </a>
+            {/* Deliberately outside the collapse: the theme is worth changing
+                on a phone too, and inside it the button would only be reachable
+                by first opening the menu. order-lg-last sends it to the far end
+                once the nav expands, since in source order it has to precede
+                the collapse to sit left of the hamburger below that. */}
+            <button
+              class="btn btn-sm theme-toggle ms-auto ms-lg-0 me-2 me-lg-0 order-lg-last d-flex align-items-center"
+              type="button"
+              aria-label="Switch between the light and dark theme"
+              title="Switch between the light and dark theme"
+            >
+              <Icon name="mdi:weather-night" class="theme-toggle-to-dark" size={18} />
+              <Icon name="mdi:weather-sunny" class="theme-toggle-to-light" size={18} />
+            </button>
+            <button
+              class="navbar-toggler"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#main-nav"
+              aria-controls="main-nav"
+              aria-expanded="false"
+              aria-label="Toggle navigation"
+            >
+              <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="main-nav">
+              <ul class="navbar-nav me-lg-auto">
+                {navLinks.map(({ href, label }) => (
+                  <li class="nav-item ps-1 pe-1">
+                    <a class={'nav-link' + (currentPath === href ? ' active fw-bold' : '')} href={href} data-label={label}>
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </nav>
+      </header>
+
+      <main>
+        <slot />
+      </main>
+
+      {/* The container mirrors the one every page wraps its own content in, so
+          the rule lines up with the content above it rather than with the
+          navbar, which bleeds the other way. */}
+      <footer class="mt-4">
+        <div class="container">
+          <div class="border-top pt-4 pb-3 small">
+            <div class="row">
+              {footerGroups.map(({ title, links }) => (
+                <div class="col-6 col-md-3 mb-3">
+                  <h2 class="h6 fw-bold">{title}</h2>
+                  <ul class="list-unstyled mb-0">
+                    {links.map(({ href, label }) => (
+                      <li class="mb-1">
+                        <a href={href}>{label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+
+              {/* Last in the source but first on the row from md up. Four
+                  half-width cells wrap 2x2 on a phone with nothing ragged,
+                  which a full-width brand followed by three halves does not. */}
+              <div class="col-6 col-md-3 mb-3 order-md-first">
+                <div class="d-flex align-items-center gap-2 mb-2 fw-bold">
+                  <FlixMark size={20} />
+                  Flix Packages
+                </div>
+                <p class="text-muted mb-0">
+                  Packages for Flix, a principled effect-oriented functional,
+                  imperative, and logic programming language.
+                </p>
+              </div>
+            </div>
+
+            {/* The site is only as current as its last build, so it says when
+                that was. */}
+            <div class="border-top pt-3 text-muted">
+              Package data read from GitHub on <time datetime={generatedAt}>{formatDateTime(generatedAt)}</time>.
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      // Importing this registers Bootstrap's click handler for the
+      // data-bs-toggle attribute of the navbar; nothing else is needed. It must
+      // load in the browser, so it belongs here rather than in the frontmatter
+      // alongside the stylesheet import.
+      import "bootstrap/js/dist/collapse";
+
+      // In a file of its own so it is typechecked as one -- a script block here
+      // is not. The theme's other half cannot join it: that one has to be
+      // is:inline in the head, and is up there.
+      import "../scripts/theme-toggle.ts";
+    </script>
+  </body>
+</html>

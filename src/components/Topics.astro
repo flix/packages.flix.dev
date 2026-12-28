@@ -1,0 +1,22 @@
+---
+interface Props {
+  topics: string[];
+}
+
+const { topics } = Astro.props;
+---
+
+{/* The topics of a repository on GitHub, each linking to the packages that
+    share it. Rendered as nothing at all for a package with none, so that the
+    caller does not have to check. */}
+{
+  topics.length > 0 && (
+    <ul class="list-unstyled d-flex flex-wrap gap-1 mb-0">
+      {topics.map((topic) => (
+        <li>
+          <a class="badge rounded-pill topic" href={'/topics/' + topic + '/'}>{topic}</a>
+        </li>
+      ))}
+    </ul>
+  )
+}

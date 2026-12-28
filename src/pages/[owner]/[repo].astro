@@ -1,0 +1,275 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Icon } from 'astro-icon/components';
+import Layout from '../../layouts/Layout.astro';
+import Snippet from '../../components/Snippet.astro';
+import Topics from '../../components/Topics.astro';
+import { formatBytes, formatDate, formatNumber, formatShortDate } from '../../lib/format';
+import { suggestMount } from '../../lib/mount';
+import {
+  dependents,
+  findPackage,
+  latest,
+  packages,
+  repositoryURL,
+  totalDownloads,
+  unrestrictedReason,
+  type Package,
+} from '../../lib/packages';
+import { renderReadme } from '../../lib/readme';
+import { BOOK } from '../../lib/site';
+
+// One page per package, at the name it is installed by: /flix/museum/.
+export const getStaticPaths = (() =>
+  packages.map((pkg) => ({
+    params: { owner: pkg.owner, repo: pkg.name },
+    props: { pkg },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  pkg: Package;
+}
+
+const { pkg } = Astro.props;
+
+// The page describes the newest release. The older ones are listed, and link
+// to GitHub.
+const release = latest(pkg);
+const usedBy = dependents(pkg);
+const unrestricted = unrestrictedReason(release);
+
+// The entry a dependent writes in its manifest, in the form the book writes
+// it: the mount spelled out even when Flix would derive the same one, and a
+// security context only when it is not the default.
+const mount = suggestMount(pkg.name);
+const fields = ['version = "' + release.version + '"', 'mount = "' + (mount ?? '<mount>') + '"'];
+if (unrestricted) fields.push('security = "unrestricted"');
+const manifestEntry = '"github:' + pkg.id + '" = { ' + fields.join(', ') + ' }';
+
+const readme =
+  pkg.readme &&
+  (await renderReadme(pkg.readme.text, { id: pkg.id, tag: release.tag, path: pkg.readme.path }));
+
+const dependencyCount =
+  release.dependencies.length + release.mavenDependencies.length + release.jarDependencies.length;
+
+// A dependency that is listed here links to its page, and any other to GitHub.
+const dependencyURL = (id: string) => {
+  const listed = findPackage(id);
+  return listed ? '/' + listed.id + '/' : repositoryURL(id);
+};
+
+// "<group>:<artifact>" on Maven Central.
+const mavenURL = (id: string, version: string) =>
+  'https://central.sonatype.com/artifact/' +
+  [...id.split(':'), version].map(encodeURIComponent).join('/');
+
+// The address of a JAR is whatever its manifest says. It becomes a link only
+// if it is a web address.
+const isWebAddress = (url: string) => /^https?:\/\//i.test(url);
+
+// A homepage as it reads: no scheme, no trailing slash.
+const shortURL = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+---
+<Layout
+  title={pkg.id + ' | Flix Packages'}
+  description={pkg.description ?? 'The Flix package ' + pkg.id + ': versions, dependencies, and how to install it.'}
+>
+  <div class="container">
+    <div class="row mb-2">
+      <div class="col">
+        <h1 class="d-flex flex-wrap align-items-center gap-2">
+          <span>
+            <a href={'/' + pkg.owner + '/'}>{pkg.owner}</a><span class="text-muted px-1">/</span>{pkg.name}
+          </span>
+          <span class="badge text-bg-secondary fs-6 fw-normal">v{release.version}</span>
+        </h1>
+        {pkg.description && <p class="lead mb-2">{pkg.description}</p>}
+        <Topics topics={pkg.topics} />
+        {
+          pkg.archived && (
+            <div class="alert alert-warning mt-3 mb-0">
+              The repository of this package has been archived on GitHub.
+            </div>
+          )
+        }
+      </div>
+    </div>
+
+    {/* The two ways to depend on the package, side by side: the command, and
+        the entry it writes. The entry gets the wider column because it is the
+        longer line, and should not have to scroll on a desktop. */}
+    <div class="row">
+      <div class="col-lg-4">
+        <p class="small text-muted mb-1">Install with</p>
+        <Snippet code={'flix install ' + pkg.id} />
+      </div>
+      <div class="col-lg-8">
+        <p class="small text-muted mb-1">
+          or add to <code>[dependencies]</code> in <code>flix.toml</code>
+        </p>
+        <Snippet code={manifestEntry} />
+      </div>
+    </div>
+
+    {
+      !mount && (
+        <p class="small text-muted">
+          The name of this package cannot be used as a mount, so pick one in place
+          of <code>&lt;mount&gt;</code>: the name its modules are reached under, as
+          described in <a href={BOOK + '/using-dependencies.html#using-a-mounted-package'}>Using Dependencies</a>.
+        </p>
+      )
+    }
+
+    {
+      unrestricted && (
+        <div class="alert alert-warning small">
+          This package can only be built in the <code>unrestricted</code> security
+          context, because {unrestricted}. The <code>install</code> command declares
+          no security context, so it is set by editing <code>flix.toml</code>.
+          See <a href={BOOK + '/trusting-dependencies.html'}>Trusting Dependencies</a> for
+          what that allows the package to do.
+        </div>
+      )
+    }
+
+    <div class="row mt-2">
+      {/* First in the source and last on the row from lg up: on a phone the
+          facts come before the README, which can be any length. */}
+      <aside class="col-lg-4 order-lg-last mb-3" aria-label="About this package">
+        <ul class="list-unstyled facts small mb-4">
+          <li>
+            <Icon name="octicon:tag-16" />
+            <span>
+              <a href={release.url}>Version {release.version}</a>, released <time datetime={release.publishedAt}>{formatDate(release.publishedAt)}</time>
+            </span>
+          </li>
+          <li>
+            <Icon name="octicon:info-16" />
+            <span>Builds with Flix {release.flix} or newer</span>
+          </li>
+          {
+            pkg.license && (
+              <li>
+                <Icon name="octicon:law-16" />
+                <span>{pkg.license}</span>
+              </li>
+            )
+          }
+          <li>
+            <Icon name="octicon:download-16" />
+            <span>{formatNumber(totalDownloads(pkg))} downloads</span>
+          </li>
+          <li>
+            <Icon name="octicon:star-16" />
+            <span>{formatNumber(pkg.stars)} stars</span>
+          </li>
+          <li>
+            <Icon name="octicon:package-16" />
+            <span>{formatBytes(release.size)}</span>
+          </li>
+          <li>
+            <Icon name="octicon:repo-16" />
+            <a href={repositoryURL(pkg.id)}>github.com/{pkg.id}</a>
+          </li>
+          {
+            pkg.homepage && (
+              <li>
+                <Icon name="octicon:link-external-16" />
+                <a href={pkg.homepage}>{shortURL(pkg.homepage)}</a>
+              </li>
+            )
+          }
+        </ul>
+
+        <h2 class="h5">Dependencies</h2>
+        {
+          dependencyCount === 0 ? (
+            <p class="small text-muted mb-4">None.</p>
+          ) : (
+            <ul class="list-unstyled small mb-4">
+              {release.dependencies.map((dep) => (
+                <li class="mb-1">
+                  <a href={dependencyURL(dep.id)}>{dep.id}</a>
+                  <span class="text-muted ps-1">{dep.version}</span>
+                  {dep.security !== 'plain' && (
+                    <span class="badge text-bg-secondary fw-normal ms-1">{dep.security}</span>
+                  )}
+                </li>
+              ))}
+              {release.mavenDependencies.map((dep) => (
+                <li class="mb-1">
+                  <a href={mavenURL(dep.id, dep.version)}>{dep.id}</a>
+                  <span class="text-muted ps-1">{dep.version}</span>
+                  <span class="badge text-bg-secondary fw-normal ms-1">Maven</span>
+                </li>
+              ))}
+              {release.jarDependencies.map((dep) => (
+                <li class="mb-1">
+                  {isWebAddress(dep.url) ? <a href={dep.url}>{dep.file}</a> : dep.file}
+                  <span class="badge text-bg-secondary fw-normal ms-1">JAR</span>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+
+        {
+          usedBy.length > 0 && (
+            <>
+              <h2 class="h5">Dependents</h2>
+              <ul class="list-unstyled small mb-4">
+                {usedBy.map((other) => (
+                  <li class="mb-1">
+                    <a href={'/' + other.id + '/'}>{other.id}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+
+        <h2 class="h5">Versions</h2>
+        <div class="versions">
+          <table class="table table-sm small mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Version</th>
+                <th scope="col">Released</th>
+                <th scope="col">Flix</th>
+                <th scope="col" class="text-end">Downloads</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                pkg.releases.map((each) => (
+                  <tr>
+                    <td>
+                      <a href={each.url}>{each.version}</a>
+                    </td>
+                    <td>
+                      <time datetime={each.publishedAt}>{formatShortDate(each.publishedAt)}</time>
+                    </td>
+                    <td>{each.flix}</td>
+                    <td class="text-end">{formatNumber(each.downloads)}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </aside>
+
+      <div class="col-lg-8 mb-3">
+        {
+          readme ? (
+            <article class="readme" set:html={readme} />
+          ) : (
+            <p class="text-muted">This package has no README.</p>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,95 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Snippet from '../components/Snippet.astro';
+import { BOOK, PACKAGE_LIST, SITE_REPO } from '../lib/site';
+---
+<Layout
+  title="Flix Packages | About"
+  description="What packages.flix.dev lists, where its information comes from, and how to get a Flix package listed."
+>
+  <div class="container">
+    <div class="row mb-3">
+      <div class="col-lg-9">
+        <h1>About</h1>
+        <p>
+          Flix has no central package registry. A Flix package is published as a
+          release of a GitHub repository, and it is named by that repository and
+          by nothing else: <code>flix install flix/museum</code> fetches the package
+          from <code>github.com/flix/museum</code>.
+        </p>
+        <p>
+          That makes packages easy to publish and hard to find. This site is a
+          list of them, with the README, the versions, and the dependencies of
+          each in one place.
+        </p>
+
+        <h2 class="h4 mt-4">Using a Package</h2>
+        <p>
+          Every package page shows the command that adds the package to a project,
+          and the entry the command writes to <code>flix.toml</code>. Both are
+          described in <a href={BOOK + '/using-dependencies.html'}>Using Dependencies</a>.
+        </p>
+        <p>
+          Flix builds every dependency in a security context that limits what it
+          may do. A package page says when a package can only be built
+          as <code>unrestricted</code>, but only when its manifest shows it: because
+          it depends on a Java library, or on another package it declares
+          as <code>unrestricted</code>. A package that uses Java directly in its own
+          source code needs the same, and that is not detected here, so the
+          absence of a warning is not a guarantee.
+          See <a href={BOOK + '/trusting-dependencies.html'}>Trusting Dependencies</a>.
+        </p>
+
+        <h2 class="h4 mt-4">Listing a Package</h2>
+        <p>A package is listed in two steps:</p>
+        <ol>
+          <li>
+            Publish a release with <code>flix release</code>, as described
+            in <a href={BOOK + '/publishing-a-package.html'}>Publishing a Package</a>.
+          </li>
+          <li>
+            Add the repository
+            to <a href={PACKAGE_LIST}><code>packages.toml</code></a> in
+            the <a href={SITE_REPO}>source of this site</a> and open a pull request:
+          </li>
+        </ol>
+        <Snippet code={'packages = [\n    "flix/extras",\n    "<owner>/<repo>",\n]'} />
+        <p>
+          A repository appears once it has a valid release: a GitHub release
+          tagged <code>v1.2.3</code> that holds the two
+          files <code>package.fpkg</code> and <code>flix.toml</code>, where the
+          manifest declares the same version
+          as the tag and the repository it is published from. Releases that are
+          not valid are left out of the list of versions.
+        </p>
+
+        <h2 class="h4 mt-4">Where the Information Comes From</h2>
+        <p>
+          Everything on a package page is read from GitHub when the site is built,
+          which happens regularly. The time of the last build is at the bottom of
+          every page. Nothing is stored here, so the way to change a package page
+          is to change the repository:
+        </p>
+        <ul>
+          <li>
+            The description, the topics, the licence, the homepage, and the stars
+            are those of the repository.
+          </li>
+          <li>
+            The README is the one in the repository at the tag of the newest
+            release.
+          </li>
+          <li>
+            The versions are the valid releases. The dependencies and the required
+            version of Flix come from the <code>flix.toml</code> of each release.
+          </li>
+          <li>
+            The downloads are how many times GitHub has served
+            the <code>package.fpkg</code> of each release. That counts every build
+            that had to download the package, including builds on CI servers.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</Layout>
