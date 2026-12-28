@@ -101,14 +101,6 @@ h4, .h4 {
     background-color: var(--flix-bg-navbar);
 }
 
-/* Bootstrap 5 adds an xxl breakpoint that widens .container to 1320px. Hold
-   the page at the width flix.dev has. */
-@media (min-width: 1400px) {
-    .container {
-        max-width: 1140px;
-    }
-}
-
 .page {
     background-color: var(--bs-body-bg);
     min-height: 95vh;
