@@ -26,7 +26,7 @@
     /* The surfaces: the page behind the card, the navbar, and the code blocks.
        The card itself is Bootstrap's --bs-body-bg. */
     --flix-bg-page: #efefef;
-    --flix-bg-navbar: #212529;
+    --flix-bg-navbar: var(--flix-red);
     --flix-bg-code: #f7f7f7;
 
     --bs-primary: #a63839;
@@ -46,7 +46,6 @@
    to hold the same contrast on the dark card. */
 :root[data-bs-theme="dark"] {
     --flix-bg-page: #16181b;
-    --flix-bg-navbar: #2b3035;
     --flix-bg-code: #1a1d20;
 
     --bs-primary: #ef8b8c;
@@ -96,9 +95,17 @@ h4, .h4 {
     /* The navbar is identical on every page; naming it lifts it out of the
        root cross-fade so it holds still during transitions. */
     view-transition-name: navbar;
-    /* Its own surface rather than .bg-dark, which in dark mode is the colour of
-       the card the bar sits on. */
+    /* The Flix red, in both themes. */
     background-color: var(--flix-bg-navbar);
+}
+
+/* White on that red is 4.5:1, and the half-transparent white that Bootstrap
+   gives the items of a dark navbar falls well short of it, so they are solid
+   here, and dim a little when pointed at instead. Two classes, to outrank the
+   rule of Bootstrap's that sets them. */
+.navbar.menu {
+    --bs-navbar-color: #fff;
+    --bs-navbar-hover-color: rgba(255, 255, 255, 0.8);
 }
 
 .page {
@@ -162,6 +169,13 @@ h4, .h4 {
 .menu-search {
     grid-column: 2;
     min-width: 0;
+}
+
+/* A white ring for the field in the bar: Bootstrap's blue one is lost against
+   the red. */
+.menu-search .form-control:focus {
+    border-color: #fff;
+    box-shadow: 0 0 0 0.25rem rgba(255, 255, 255, 0.4);
 }
 
 .menu-end {

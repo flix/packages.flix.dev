@@ -100,19 +100,26 @@ const ogImageURL = new URL('/og.png', Astro.site);
     <div class="container page">
       <header>
         {/* data-bs-theme has to sit on the .navbar itself: Bootstrap keys the
-            light-on-dark colours of the brand off .navbar[data-bs-theme="dark"],
-            and the search field takes its dark palette from the same attribute.
-            It says nothing about the background, which .menu paints. */}
+            light-on-dark colours of the brand off .navbar[data-bs-theme="dark"].
+            It says nothing about the background, which .menu paints in the
+            Flix red. */}
         <nav class="navbar menu shadow-sm mb-4" data-bs-theme="dark" aria-label="Main">
           <div class="container-fluid">
             <a class="navbar-brand d-flex align-items-center gap-2" href="/">
-              <FlixMark size={24} />
+              <FlixMark size={24} inverted />
               Package Index
             </a>
             {/* The one difference between the two menus. The landing page has
                 the search field in its body, as the first thing on the page;
-                everywhere else it rides in the bar. */}
-            {!landing && <SearchForm class="menu-search" />}
+                everywhere else it rides in the bar. There it is the light
+                field in both themes: a dark one is heavy on the red. */}
+            {
+              !landing && (
+                <div class="menu-search" data-bs-theme="light">
+                  <SearchForm />
+                </div>
+              )
+            }
             <div class="menu-end d-flex align-items-center gap-3">
               {/* Only on the landing page, and not on a phone, where the bar
                   has no room for it: the page says the same under the menu. */}
