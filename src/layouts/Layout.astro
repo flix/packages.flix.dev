@@ -13,7 +13,7 @@ import { Icon } from 'astro-icon/components';
 import FlixMark from '../components/FlixMark.astro';
 import { formatDateTime } from '../lib/format';
 import { generatedAt } from '../lib/packages';
-import { BOOK, SITE_REPO } from '../lib/site';
+import { BOOK } from '../lib/site';
 import '../styles/global.css';
 
 interface Props {
@@ -35,37 +35,6 @@ const navLinks = [
   { href: '/about/', label: 'About' },
   { href: BOOK + '/build-and-packages.html', label: 'Documentation' },
   { href: 'https://flix.dev/', label: 'flix.dev' },
-];
-
-const footerGroups = [
-  {
-    title: 'Packages',
-    links: [
-      { href: '/', label: 'All Packages' },
-      { href: '/about/', label: 'List a Package' },
-      { href: BOOK + '/using-dependencies.html', label: 'Using Dependencies' },
-      { href: BOOK + '/trusting-dependencies.html', label: 'Trusting Dependencies' },
-      { href: BOOK + '/publishing-a-package.html', label: 'Publishing a Package' },
-    ],
-  },
-  {
-    title: 'Flix',
-    links: [
-      { href: 'https://flix.dev/', label: 'flix.dev' },
-      { href: BOOK + '/', label: 'Programming Flix' },
-      { href: 'https://api.flix.dev/', label: 'Standard Library' },
-      { href: 'https://play.flix.dev/', label: 'Playground' },
-      { href: 'https://blog.flix.dev/', label: 'Blog' },
-    ],
-  },
-  {
-    title: 'Community',
-    links: [
-      { href: 'https://github.com/flix/flix', label: 'GitHub' },
-      { href: 'https://flix.zulipchat.com/', label: 'Zulip' },
-      { href: SITE_REPO, label: 'Website source' },
-    ],
-  },
 ];
 ---
 <!doctype html>
@@ -187,46 +156,14 @@ const footerGroups = [
         <slot />
       </main>
 
-      {/* The container mirrors the one every page wraps its own content in, so
-          the rule lines up with the content above it rather than with the
-          navbar, which bleeds the other way. */}
+      {/* The site is only as current as its last build, so it says when that
+          was. The container mirrors the one every page wraps its own content
+          in, so the rule lines up with the content above it rather than with
+          the navbar, which bleeds the other way. */}
       <footer class="mt-4">
         <div class="container">
-          <div class="border-top pt-4 pb-3 small">
-            <div class="row">
-              {footerGroups.map(({ title, links }) => (
-                <div class="col-6 col-md-3 mb-3">
-                  <h2 class="h6 fw-bold">{title}</h2>
-                  <ul class="list-unstyled mb-0">
-                    {links.map(({ href, label }) => (
-                      <li class="mb-1">
-                        <a href={href}>{label}</a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-
-              {/* Last in the source but first on the row from md up. Four
-                  half-width cells wrap 2x2 on a phone with nothing ragged,
-                  which a full-width brand followed by three halves does not. */}
-              <div class="col-6 col-md-3 mb-3 order-md-first">
-                <div class="d-flex align-items-center gap-2 mb-2 fw-bold">
-                  <FlixMark size={20} />
-                  Flix Packages
-                </div>
-                <p class="text-muted mb-0">
-                  Packages for Flix, a principled effect-oriented functional,
-                  imperative, and logic programming language.
-                </p>
-              </div>
-            </div>
-
-            {/* The site is only as current as its last build, so it says when
-                that was. */}
-            <div class="border-top pt-3 text-muted">
-              Package data read from GitHub on <time datetime={generatedAt}>{formatDateTime(generatedAt)}</time>.
-            </div>
+          <div class="border-top py-3 small text-muted">
+            Package data read from GitHub on <time datetime={generatedAt}>{formatDateTime(generatedAt)}</time>.
           </div>
         </div>
       </footer>
