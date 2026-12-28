@@ -1,7 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PackageList from '../components/PackageList.astro';
-import SearchForm from '../components/SearchForm.astro';
 import { packages } from '../lib/packages';
 
 // At /search/, which cannot be the name of an owner -- GitHub keeps the word
@@ -18,10 +17,9 @@ const count = packages.length === 1 ? '1 package' : packages.length + ' packages
       <div class="col">
         {/* The page as built lists every package, which is what a search for
             nothing finds. src/scripts/package-search.ts narrows it to the
-            query in the address, and rewrites the heading and the count to
-            match. */}
+            query in the address, rewrites the heading and the count to match,
+            and puts the query back in the search field of the menu. */}
         <h1 data-search-heading>All Packages</h1>
-        <SearchForm />
         {
           packages.length === 0 ? (
             <p class="text-muted">No packages are listed yet.</p>

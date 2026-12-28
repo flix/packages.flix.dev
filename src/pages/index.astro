@@ -32,6 +32,7 @@ const columns = [
 ] as const;
 ---
 <Layout
+  landing
   title="Flix Packages"
   description="Find packages for the Flix programming language: libraries published on GitHub that you add to a project with flix install."
 >
@@ -58,7 +59,7 @@ const columns = [
             <p class="text-muted">No packages are listed yet.</p>
           ) : (
             <>
-              <SearchForm />
+              <SearchForm class="mb-3" />
 
               {topics.length > 0 && (
                 <div class="mb-3">

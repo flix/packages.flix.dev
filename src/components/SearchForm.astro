@@ -1,13 +1,21 @@
 ---
 import { packages } from '../lib/packages';
 
+interface Props {
+  /** For the form. Where it sits, and how wide, is up to whoever places it. */
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
 const placeholder =
   packages.length === 1 ? 'Search 1 package' : 'Search ' + packages.length + ' packages';
 ---
 
 {/* An ordinary form: submitting it loads /search/?q=..., where
-    src/scripts/package-search.ts reads the query back out of the address. */}
-<form class="mb-3" action="/search/" role="search">
+    src/scripts/package-search.ts reads the query back out of the address. In
+    the menu of every page but the front page, which has it in its body. */}
+<form class={className} action="/search/" role="search">
   <input
     class="form-control"
     type="search"

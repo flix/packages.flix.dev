@@ -11,31 +11,27 @@ import '@fontsource/open-sans/latin-ext-700.css';
 
 import { Icon } from 'astro-icon/components';
 import FlixMark from '../components/FlixMark.astro';
+import SearchForm from '../components/SearchForm.astro';
 import { formatDateTime } from '../lib/format';
 import { generatedAt } from '../lib/packages';
-import { BOOK } from '../lib/site';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   description: string;
+  /** The front page, whose menu leaves out the search field: the page has one
+      of its own. */
+  landing?: boolean;
   /** Keep the page out of the index. Also drops the canonical link, which a
       non-indexable page should not claim. */
   noindex?: boolean;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, landing = false, noindex = false } = Astro.props;
 const currentPath = Astro.url.pathname;
 const canonicalURL = new URL(currentPath, Astro.site);
 // Social cards need an absolute URL; relative paths are ignored by every scraper.
 const ogImageURL = new URL('/og.png', Astro.site);
-
-const navLinks = [
-  { href: '/', label: 'Packages' },
-  { href: '/about/', label: 'About' },
-  { href: BOOK + '/build-and-packages.html', label: 'Documentation' },
-  { href: 'https://flix.dev/', label: 'flix.dev' },
-];
 ---
 <!doctype html>
 <html lang="en">
@@ -104,21 +100,21 @@ const navLinks = [
     <div class="container page">
       <header>
         {/* data-bs-theme has to sit on the .navbar itself: Bootstrap keys the
-            light-on-dark link and toggler colours off .navbar[data-bs-theme="dark"].
+            light-on-dark colours of the brand off .navbar[data-bs-theme="dark"],
+            and the search field takes its dark palette from the same attribute.
             It says nothing about the background, which .menu paints. */}
-        <nav class="navbar navbar-expand-lg menu shadow-sm mb-4" data-bs-theme="dark" aria-label="Main">
+        <nav class="navbar menu shadow-sm mb-4" data-bs-theme="dark" aria-label="Main">
           <div class="container-fluid">
             <a class="navbar-brand d-flex align-items-center gap-2" href="/">
               <FlixMark size={24} />
               Packages
             </a>
-            {/* Deliberately outside the collapse: the theme is worth changing
-                on a phone too, and inside it the button would only be reachable
-                by first opening the menu. order-lg-last sends it to the far end
-                once the nav expands, since in source order it has to precede
-                the collapse to sit left of the hamburger below that. */}
+            {/* The one difference between the two menus. The landing page has
+                the search field in its body, as the first thing on the page;
+                everywhere else it rides in the bar. */}
+            {!landing && <SearchForm class="menu-search" />}
             <button
-              class="btn btn-sm theme-toggle ms-auto ms-lg-0 me-2 me-lg-0 order-lg-last d-flex align-items-center"
+              class="btn btn-sm theme-toggle d-flex align-items-center"
               type="button"
               aria-label="Switch between the light and dark theme"
               title="Switch between the light and dark theme"
@@ -126,28 +122,6 @@ const navLinks = [
               <Icon name="mdi:weather-night" class="theme-toggle-to-dark" size={18} />
               <Icon name="mdi:weather-sunny" class="theme-toggle-to-light" size={18} />
             </button>
-            <button
-              class="navbar-toggler"
-              type="button"
-              data-bs-toggle="collapse"
-              data-bs-target="#main-nav"
-              aria-controls="main-nav"
-              aria-expanded="false"
-              aria-label="Toggle navigation"
-            >
-              <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="main-nav">
-              <ul class="navbar-nav me-lg-auto">
-                {navLinks.map(({ href, label }) => (
-                  <li class="nav-item ps-1 pe-1">
-                    <a class={'nav-link' + (currentPath === href ? ' active fw-bold' : '')} href={href} data-label={label}>
-                      {label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
         </nav>
       </header>
@@ -170,12 +144,6 @@ const navLinks = [
     </div>
 
     <script>
-      // Importing this registers Bootstrap's click handler for the
-      // data-bs-toggle attribute of the navbar; nothing else is needed. It must
-      // load in the browser, so it belongs here rather than in the frontmatter
-      // alongside the stylesheet import.
-      import "bootstrap/js/dist/collapse";
-
       // In a file of its own so it is typechecked as one -- a script block here
       // is not. The theme's other half cannot join it: that one has to be
       // is:inline in the head, and is up there.
