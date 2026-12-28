@@ -140,7 +140,8 @@ h4, .h4 {
 
 /* ---- Packages ---------------------------------------------------------- */
 
-/* The menu is three columns: the brand, the search field, the theme toggle.
+/* The menu is three columns: the brand, the search field, and the end of the
+   bar, which holds the theme toggle and on the front page a link before it.
    The outer two share what the field leaves, so the field sits in the middle of
    the bar whatever is on either side of it. On the front page, whose menu has
    no field, the middle column is simply empty. On a phone the outer columns
@@ -163,9 +164,20 @@ h4, .h4 {
     min-width: 0;
 }
 
-.menu .theme-toggle {
+.menu-end {
     grid-column: 3;
     justify-self: end;
+}
+
+/* A link in the menu takes the navbar's colours, as the toggle does. */
+.menu-link {
+    color: var(--bs-navbar-color);
+    text-decoration: none;
+}
+
+.menu-link:hover,
+.menu-link:focus-visible {
+    color: var(--bs-navbar-hover-color);
 }
 
 /* One stack for everything set in a fixed width, the one flix.dev sets its

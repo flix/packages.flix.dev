@@ -113,15 +113,20 @@ const ogImageURL = new URL('/og.png', Astro.site);
                 the search field in its body, as the first thing on the page;
                 everywhere else it rides in the bar. */}
             {!landing && <SearchForm class="menu-search" />}
-            <button
-              class="btn btn-sm theme-toggle d-flex align-items-center"
-              type="button"
-              aria-label="Switch between the light and dark theme"
-              title="Switch between the light and dark theme"
-            >
-              <Icon name="mdi:weather-night" class="theme-toggle-to-dark" size={18} />
-              <Icon name="mdi:weather-sunny" class="theme-toggle-to-light" size={18} />
-            </button>
+            <div class="menu-end d-flex align-items-center gap-3">
+              {/* Only on the landing page, and not on a phone, where the bar
+                  has no room for it: the page says the same under the menu. */}
+              {landing && <a class="menu-link text-nowrap d-none d-sm-block" href="/new/">Add your package</a>}
+              <button
+                class="btn btn-sm theme-toggle d-flex align-items-center"
+                type="button"
+                aria-label="Switch between the light and dark theme"
+                title="Switch between the light and dark theme"
+              >
+                <Icon name="mdi:weather-night" class="theme-toggle-to-dark" size={18} />
+                <Icon name="mdi:weather-sunny" class="theme-toggle-to-light" size={18} />
+              </button>
+            </div>
           </div>
         </nav>
       </header>
