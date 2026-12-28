@@ -24,11 +24,13 @@ const lastReleased = (pkg: Package) => Date.parse(latest(pkg).publishedAt);
 const ranked = (by: (pkg: Package) => number) =>
   [...packages].sort((a, b) => by(b) - by(a) || a.id.localeCompare(b.id));
 
+// A card shows the newest version of its package, except where the column is
+// ranked by a figure of its own.
 const columns = [
-  { title: 'New Packages', packages: ranked(firstReleased) },
-  { title: 'Most Downloaded', packages: ranked(totalDownloads) },
-  { title: 'Just Updated', packages: ranked(lastReleased) },
-];
+  { title: 'New Packages', packages: ranked(firstReleased), stat: 'version' },
+  { title: 'Most Downloaded', packages: ranked(totalDownloads), stat: 'downloads' },
+  { title: 'Just Updated', packages: ranked(lastReleased), stat: 'version' },
+] as const;
 ---
 <Layout
   title="Flix Packages"
@@ -76,7 +78,7 @@ const columns = [
                     <h2 class="h5">{column.title}</h2>
                     <ul class="list-unstyled d-grid gap-2 mb-0" data-package-list data-limit={LIMIT}>
                       {column.packages.map((pkg, i) => (
-                        <PackageCard pkg={pkg} hidden={i >= LIMIT} />
+                        <PackageCard pkg={pkg} stat={column.stat} hidden={i >= LIMIT} />
                       ))}
                     </ul>
                   </div>
