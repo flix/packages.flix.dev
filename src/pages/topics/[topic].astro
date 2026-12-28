@@ -4,9 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import PackageList from '../../components/PackageList.astro';
 import { packages, topics, type Package } from '../../lib/packages';
 
-// One page per topic that a listed package carries: /topics/parsing/. Under
-// /topics/ because that cannot be the name of an owner -- GitHub keeps the
-// word for itself -- so no package page can ever want the same address.
+// One page per topic that a listed package carries: /topics/parsing/.
 export const getStaticPaths = (() =>
   topics.map((topic) => ({
     params: { topic },

@@ -2,7 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import Topics from './Topics.astro';
 import { formatDate, formatNumber } from '../lib/format';
-import { latest, totalDownloads, type Package } from '../lib/packages';
+import { latest, packagePath, totalDownloads, type Package } from '../lib/packages';
 
 interface Props {
   packages: Package[];
@@ -34,7 +34,7 @@ const packages = [...Astro.props.packages].sort(
           <div class="card-body d-md-flex column-gap-4">
             <div class="flex-grow-1">
               <h2 class="h5 mb-0 d-flex flex-wrap align-items-center gap-2">
-                <a class="text-break" href={'/' + pkg.id + '/'}>{pkg.id}</a>
+                <a class="text-break" href={packagePath(pkg.id)}>{pkg.id}</a>
                 <span class="badge text-bg-secondary fw-normal">v{release.version}</span>
               </h2>
               {pkg.description && <p class="mt-1 mb-0">{pkg.description}</p>}

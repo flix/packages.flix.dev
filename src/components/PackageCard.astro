@@ -1,7 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
 import { formatNumber } from '../lib/format';
-import { latest, totalDownloads, type Package } from '../lib/packages';
+import { latest, packagePath, totalDownloads, type Package } from '../lib/packages';
 
 interface Props {
   pkg: Package;
@@ -19,7 +19,7 @@ const { pkg, stat = 'version' } = Astro.props;
 <li class="card package-card">
   <div class="card-body">
     <h3 class="h6 d-flex flex-wrap align-items-center column-gap-2 row-gap-1 mb-0">
-      <a class="stretched-link text-break" href={'/' + pkg.id + '/'}>{pkg.id}</a>
+      <a class="stretched-link text-break" href={packagePath(pkg.id)}>{pkg.id}</a>
       {
         stat === 'downloads' ? (
           <span class="d-flex align-items-center gap-1 small text-muted ms-auto">

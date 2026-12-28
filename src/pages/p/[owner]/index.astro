@@ -1,10 +1,10 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import Layout from '../../layouts/Layout.astro';
-import PackageList from '../../components/PackageList.astro';
-import { packages, type Package } from '../../lib/packages';
+import Layout from '../../../layouts/Layout.astro';
+import PackageList from '../../../components/PackageList.astro';
+import { packages, type Package } from '../../../lib/packages';
 
-// One page per owner that has a listed package: /flix/.
+// One page per owner that has a listed package: /p/flix/.
 export const getStaticPaths = (() =>
   [...new Set(packages.map((pkg) => pkg.owner))].map((owner) => ({
     params: { owner },

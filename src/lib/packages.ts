@@ -43,7 +43,7 @@ export interface Release {
 }
 
 export interface Package {
-  /** "<owner>/<repo>": the name of the package, and its path on the site. */
+  /** "<owner>/<repo>": the name of the package, and under /p/ its path on the site. */
   id: string;
   owner: string;
   name: string;
@@ -77,6 +77,15 @@ export const packages: Package[] = registry.packages;
 
 /** The address of a package on GitHub. */
 export const repositoryURL = (id: string) => `https://github.com/${id}`;
+
+// Everything that is named after an owner lives under /p/. An owner can be
+// called anything, and no other page of the site should have to avoid the name.
+
+/** The address of a package on this site. */
+export const packagePath = (id: string) => `/p/${id}/`;
+
+/** The address of the page that lists the packages of an owner. */
+export const ownerPath = (owner: string) => `/p/${owner}/`;
 
 /** The newest release of `pkg`. */
 export const latest = (pkg: Package): Release => pkg.releases[0]!;

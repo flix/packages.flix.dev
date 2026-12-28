@@ -1,25 +1,27 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import { Icon } from 'astro-icon/components';
-import Layout from '../../layouts/Layout.astro';
-import Snippet from '../../components/Snippet.astro';
-import Topics from '../../components/Topics.astro';
-import { formatBytes, formatDate, formatNumber, formatShortDate } from '../../lib/format';
-import { suggestMount } from '../../lib/mount';
+import Layout from '../../../layouts/Layout.astro';
+import Snippet from '../../../components/Snippet.astro';
+import Topics from '../../../components/Topics.astro';
+import { formatBytes, formatDate, formatNumber, formatShortDate } from '../../../lib/format';
+import { suggestMount } from '../../../lib/mount';
 import {
   dependents,
   findPackage,
   latest,
+  ownerPath,
+  packagePath,
   packages,
   repositoryURL,
   totalDownloads,
   unrestrictedReason,
   type Package,
-} from '../../lib/packages';
-import { renderReadme } from '../../lib/readme';
-import { BOOK } from '../../lib/site';
+} from '../../../lib/packages';
+import { renderReadme } from '../../../lib/readme';
+import { BOOK } from '../../../lib/site';
 
-// One page per package, at the name it is installed by: /flix/museum/.
+// One page per package, at the name it is installed by: /p/flix/museum/.
 export const getStaticPaths = (() =>
   packages.map((pkg) => ({
     params: { owner: pkg.owner, repo: pkg.name },
@@ -65,7 +67,7 @@ const dependencyCount =
 // A dependency that is listed here links to its page, and any other to GitHub.
 const dependencyURL = (id: string) => {
   const listed = findPackage(id);
-  return listed ? '/' + listed.id + '/' : repositoryURL(id);
+  return listed ? packagePath(listed.id) : repositoryURL(id);
 };
 
 // "<group>:<artifact>" on Maven Central.
@@ -89,7 +91,7 @@ const shortURL = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/,
       <div class="col">
         <h1 class="d-flex flex-wrap align-items-center gap-2">
           <span>
-            <a href={'/' + pkg.owner + '/'}>{pkg.owner}</a><span class="text-muted px-1">/</span>{pkg.name}
+            <a href={ownerPath(pkg.owner)}>{pkg.owner}</a><span class="text-muted px-1">/</span>{pkg.name}
           </span>
           <span class="badge text-bg-secondary fs-6 fw-normal">v{release.version}</span>
         </h1>
@@ -231,7 +233,7 @@ const shortURL = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/,
               <ul class="list-unstyled small mb-4">
                 {usedBy.map((other) => (
                   <li class="mb-1">
-                    <a href={'/' + other.id + '/'}>{other.id}</a>
+                    <a href={packagePath(other.id)}>{other.id}</a>
                   </li>
                 ))}
               </ul>

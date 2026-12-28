@@ -3,9 +3,6 @@ import Layout from '../layouts/Layout.astro';
 import PackageList from '../components/PackageList.astro';
 import { packages } from '../lib/packages';
 
-// At /search/, which cannot be the name of an owner -- GitHub keeps the word
-// for itself -- so no owner page can ever want the same address.
-
 const count = packages.length === 1 ? '1 package' : packages.length + ' packages';
 ---
 <Layout
