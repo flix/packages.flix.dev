@@ -1,54 +1,44 @@
-// Searching and sorting the list on the front page. The list is rendered in
-// full by the build, so this only hides and reorders what is already there, and
-// a visitor without scripts still gets every package.
+// Searching the columns on the front page. The build renders every package into
+// every column and hides those past the column's limit, so this only changes
+// which of the cards already there are shown, and a visitor without scripts
+// still gets the top of each column.
 
 const form = document.querySelector<HTMLFormElement>("[data-package-filter]");
-const list = document.querySelector<HTMLElement>("[data-package-list]");
+const columns = document.querySelector<HTMLElement>("[data-package-columns]");
 const empty = document.querySelector<HTMLElement>("[data-package-none]");
 
-if (form && list) {
+if (form && columns) {
   const query = form.querySelector<HTMLInputElement>('input[type="search"]');
-  const order = form.querySelector<HTMLSelectElement>("select");
-  const items = [...list.querySelectorAll<HTMLElement>(":scope > li")];
+  const lists = [...columns.querySelectorAll<HTMLElement>("[data-package-list]")].map((list) => ({
+    limit: Number(list.dataset.limit),
+    items: [...list.querySelectorAll<HTMLElement>(":scope > li")],
+  }));
 
   // Every word has to occur somewhere in the name, the description, or the
-  // topics, in any order.
+  // topics, in any order. A column shows the first of its cards that match, up
+  // to its limit, so a search reaches the packages the column otherwise leaves
+  // out.
   const filter = () => {
     const words = (query?.value ?? "").toLowerCase().split(/\s+/).filter(Boolean);
     let shown = 0;
-    for (const item of items) {
-      const text = item.dataset.search ?? "";
-      const matches = words.every((word) => text.includes(word));
-      item.hidden = !matches;
-      if (matches) shown++;
+    for (const { limit, items } of lists) {
+      let room = limit;
+      for (const item of items) {
+        const text = item.dataset.search ?? "";
+        const show = room > 0 && words.every((word) => text.includes(word));
+        item.hidden = !show;
+        if (show) {
+          room--;
+          shown++;
+        }
+      }
     }
+    // Every column holds the same packages, so they come up empty together.
+    columns.hidden = shown === 0;
     if (empty) empty.hidden = shown > 0;
   };
 
-  const byName = (a: HTMLElement, b: HTMLElement) =>
-    (a.dataset.name ?? "").localeCompare(b.dataset.name ?? "");
-
-  // Largest first, and by name among equals so that the order is the same
-  // every time.
-  const byNumber = (key: string) => (a: HTMLElement, b: HTMLElement) =>
-    Number(b.dataset[key]) - Number(a.dataset[key]) || byName(a, b);
-
-  const orders: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
-    downloads: byNumber("downloads"),
-    released: byNumber("released"),
-    stars: byNumber("stars"),
-    name: byName,
-  };
-
-  const sort = () => {
-    const compare = orders[order?.value ?? ""];
-    if (!compare) return;
-    // Appending a node that is already in the list moves it.
-    list.append(...items.sort(compare));
-  };
-
   query?.addEventListener("input", filter);
-  order?.addEventListener("change", sort);
   // Enter in the search field would otherwise reload the page.
   form.addEventListener("submit", (event) => event.preventDefault());
 
@@ -58,5 +48,4 @@ if (form && list) {
 
   // Also covers a field the browser restored on the way back to the page.
   filter();
-  sort();
 }

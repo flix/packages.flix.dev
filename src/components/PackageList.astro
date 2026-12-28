@@ -8,29 +8,20 @@ interface Props {
   packages: Package[];
 }
 
-// Most downloaded first, which is also the first option of the sort control on
-// the front page: what is rendered and what the control says agree before any
-// script has run.
+// Most downloaded first, and by name among equals.
 const packages = [...Astro.props.packages].sort(
   (a, b) => totalDownloads(b) - totalDownloads(a) || a.id.localeCompare(b.id),
 );
 ---
 
-{/* One card per package. The data attributes are what src/scripts/package-filter.ts
-    searches and sorts by; a page that does not load it just shows the list. */}
-<ul class="list-unstyled" data-package-list>
+{/* One card per package, with everything the site knows about it at a glance.
+    The front page shows the smaller PackageCard instead. */}
+<ul class="list-unstyled">
   {
     packages.map((pkg) => {
       const release = latest(pkg);
       return (
-        <li
-          class="card mb-3"
-          data-name={pkg.id.toLowerCase()}
-          data-search={[pkg.id, pkg.description ?? '', ...pkg.topics].join(' ').toLowerCase()}
-          data-downloads={totalDownloads(pkg)}
-          data-stars={pkg.stars}
-          data-released={Date.parse(release.publishedAt)}
-        >
+        <li class="card mb-3">
           <div class="card-body">
             <h2 class="h5 mb-1 d-flex flex-wrap align-items-center gap-2">
               <a href={'/' + pkg.id + '/'}>{pkg.id}</a>

@@ -222,6 +222,21 @@ h4, .h4 {
     background-color: rgba(var(--bs-primary-rgb), 0.2);
 }
 
+/* A card on the front page is one link, stretched over all of it. It is
+   tinted to stand off the page it sits on, with Bootstrap's own subtle fill so
+   that the dark theme has one too. The border takes the colour of a link under
+   the pointer and under keyboard focus, so that the whole card shows it is
+   what will be followed. */
+.package-card {
+    --bs-card-bg: var(--bs-tertiary-bg);
+    transition: border-color 0.15s ease-in-out;
+}
+
+.package-card:hover,
+.package-card:focus-within {
+    border-color: var(--bs-primary);
+}
+
 /* The rows of the sidebar on a package page: an icon, then what it stands for.
    The icon is held at the top of a row that wraps, and kept from shrinking
    when the text beside it is long. */

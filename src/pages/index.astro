@@ -1,12 +1,35 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import PackageList from '../components/PackageList.astro';
+import PackageCard from '../components/PackageCard.astro';
 import Topics from '../components/Topics.astro';
-import { packages, topics } from '../lib/packages';
+import { latest, packages, topics, totalDownloads, type Package } from '../lib/packages';
 import { BOOK } from '../lib/site';
 
 const placeholder =
   packages.length === 1 ? 'Search 1 package' : 'Search ' + packages.length + ' packages';
+
+// How many packages a column shows.
+const LIMIT = 10;
+
+// When a package was first released. Its releases are in order of version,
+// which need not be the order they were published in, so the earliest is
+// looked for rather than taken from the end.
+const firstReleased = (pkg: Package) =>
+  Math.min(...pkg.releases.map((release) => Date.parse(release.publishedAt)));
+
+// When the version on the card was released.
+const lastReleased = (pkg: Package) => Date.parse(latest(pkg).publishedAt);
+
+// Largest first, and by name among equals so that the order is the same in
+// every build.
+const ranked = (by: (pkg: Package) => number) =>
+  [...packages].sort((a, b) => by(b) - by(a) || a.id.localeCompare(b.id));
+
+const columns = [
+  { title: 'New Packages', packages: ranked(firstReleased) },
+  { title: 'Most Downloaded', packages: ranked(totalDownloads) },
+  { title: 'Just Updated', packages: ranked(lastReleased) },
+];
 ---
 <Layout
   title="Flix Packages"
@@ -28,26 +51,16 @@ const placeholder =
             <p class="text-muted">No packages are listed yet.</p>
           ) : (
             <>
-              {/* Without the script the two controls do nothing and the list
-                  below is simply all of it, in the order of the first option. */}
-              <form class="row g-2 mb-3" role="search" data-package-filter>
-                <div class="col-sm">
-                  <input
-                    class="form-control"
-                    type="search"
-                    placeholder={placeholder}
-                    aria-label="Search packages"
-                    autocomplete="off"
-                  />
-                </div>
-                <div class="col-sm-auto">
-                  <select class="form-select" aria-label="Sort packages">
-                    <option value="downloads">Most downloaded</option>
-                    <option value="released">Recently released</option>
-                    <option value="stars">Most stars</option>
-                    <option value="name">Name</option>
-                  </select>
-                </div>
+              {/* Without the script the field does nothing and the columns
+                  below simply show the top of each order. */}
+              <form class="mb-3" role="search" data-package-filter>
+                <input
+                  class="form-control"
+                  type="search"
+                  placeholder={placeholder}
+                  aria-label="Search packages"
+                  autocomplete="off"
+                />
               </form>
 
               {topics.length > 0 && (
@@ -56,7 +69,22 @@ const placeholder =
                 </div>
               )}
 
-              <PackageList packages={packages} />
+              {/* The same packages three times, in three orders. Each column
+                  holds all of them and hides those past its limit, so that
+                  src/scripts/package-filter.ts can bring up a match from
+                  further down than the column shows. */}
+              <div class="row gy-4 mb-3" data-package-columns>
+                {columns.map((column) => (
+                  <div class="col-lg-4">
+                    <h2 class="h5">{column.title}</h2>
+                    <ul class="list-unstyled d-grid gap-2 mb-0" data-package-list data-limit={LIMIT}>
+                      {column.packages.map((pkg, i) => (
+                        <PackageCard pkg={pkg} hidden={i >= LIMIT} />
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
               <p class="text-muted" data-package-none hidden>No package matches the search.</p>
             </>
           )
