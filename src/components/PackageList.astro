@@ -14,23 +14,39 @@ const packages = [...Astro.props.packages].sort(
 );
 ---
 
-{/* One card per package, with everything the site knows about it at a glance.
-    The front page shows the smaller PackageCard instead. */}
-<ul class="list-unstyled">
+{/* One card per package, each the width of the page: what the package is on the
+    left, and its figures in a column on the right, or in a row underneath where
+    there is no room for a column. The front page shows the smaller PackageCard
+    instead. The data attributes are what src/scripts/package-search.ts matches
+    and ranks by on the search page; a page that does not load it just shows the
+    list. */}
+<ul class="list-unstyled" data-package-results>
   {
     packages.map((pkg) => {
       const release = latest(pkg);
       return (
-        <li class="card mb-3">
-          <div class="card-body">
-            <h2 class="h5 mb-1 d-flex flex-wrap align-items-center gap-2">
-              <a href={'/' + pkg.id + '/'}>{pkg.id}</a>
-              <span class="badge text-bg-secondary fw-normal">v{release.version}</span>
-            </h2>
-            {pkg.description && <p class="mb-2">{pkg.description}</p>}
+        <li
+          class="card mb-3"
+          data-name={pkg.id.toLowerCase()}
+          data-search={[pkg.id, pkg.description ?? '', ...pkg.topics].join(' ').toLowerCase()}
+          data-downloads={totalDownloads(pkg)}
+        >
+          <div class="card-body d-md-flex column-gap-4">
+            <div class="flex-grow-1">
+              <h2 class="h5 mb-0 d-flex flex-wrap align-items-center gap-2">
+                <a class="text-break" href={'/' + pkg.id + '/'}>{pkg.id}</a>
+                <span class="badge text-bg-secondary fw-normal">v{release.version}</span>
+              </h2>
+              {pkg.description && <p class="mt-1 mb-0">{pkg.description}</p>}
+              {pkg.topics.length > 0 && (
+                <div class="mt-2">
+                  <Topics topics={pkg.topics} />
+                </div>
+              )}
+            </div>
             {/* gap rather than spaces between the items: the compiler strips
                 the whitespace between adjacent elements. */}
-            <ul class="list-unstyled d-flex flex-wrap column-gap-3 row-gap-1 text-muted small mb-0">
+            <ul class="list-unstyled flex-shrink-0 d-flex flex-wrap flex-md-column flex-md-nowrap column-gap-3 row-gap-1 text-muted text-nowrap small mt-2 mt-md-0 mb-0">
               <li class="d-flex align-items-center gap-1">
                 <Icon name="octicon:download-16" />
                 {formatNumber(totalDownloads(pkg))} downloads
@@ -52,11 +68,6 @@ const packages = [...Astro.props.packages].sort(
                 </li>
               )}
             </ul>
-            {pkg.topics.length > 0 && (
-              <div class="mt-2">
-                <Topics topics={pkg.topics} />
-              </div>
-            )}
           </div>
         </li>
       );

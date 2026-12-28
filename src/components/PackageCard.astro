@@ -7,24 +7,16 @@ interface Props {
   pkg: Package;
   /** What the card shows beside the name: the newest version, or the downloads. */
   stat?: 'version' | 'downloads';
-  /** Render the card but keep it out of view, for the search to bring up. */
-  hidden?: boolean;
 }
 
-const { pkg, stat = 'version', hidden = false } = Astro.props;
+const { pkg, stat = 'version' } = Astro.props;
 ---
 
 {/* A package at its smallest: its name, what it is for, and one figure, its
     newest version unless the column it is in ranks by something else. The link
     is stretched over the card, so that all of it can be clicked while the link
-    itself is still only the name. data-search is what
-    src/scripts/package-filter.ts looks through; it holds the topics as well,
-    which the card does not show. */}
-<li
-  class="card package-card"
-  data-search={[pkg.id, pkg.description ?? '', ...pkg.topics].join(' ').toLowerCase()}
-  hidden={hidden}
->
+    itself is still only the name. */}
+<li class="card package-card">
   <div class="card-body">
     <h3 class="h6 d-flex flex-wrap align-items-center column-gap-2 row-gap-1 mb-0">
       <a class="stretched-link text-break" href={'/' + pkg.id + '/'}>{pkg.id}</a>

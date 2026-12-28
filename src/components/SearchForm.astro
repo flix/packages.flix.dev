@@ -1,0 +1,19 @@
+---
+import { packages } from '../lib/packages';
+
+const placeholder =
+  packages.length === 1 ? 'Search 1 package' : 'Search ' + packages.length + ' packages';
+---
+
+{/* An ordinary form: submitting it loads /search/?q=..., where
+    src/scripts/package-search.ts reads the query back out of the address. */}
+<form class="mb-3" action="/search/" role="search">
+  <input
+    class="form-control"
+    type="search"
+    name="q"
+    placeholder={placeholder}
+    aria-label="Search packages"
+    autocomplete="off"
+  />
+</form>

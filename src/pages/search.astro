@@ -1,0 +1,42 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PackageList from '../components/PackageList.astro';
+import SearchForm from '../components/SearchForm.astro';
+import { packages } from '../lib/packages';
+
+// At /search/, which cannot be the name of an owner -- GitHub keeps the word
+// for itself -- so no owner page can ever want the same address.
+
+const count = packages.length === 1 ? '1 package' : packages.length + ' packages';
+---
+<Layout
+  title="Search | Flix Packages"
+  description="Search the packages for the Flix programming language, or browse all of them."
+>
+  <div class="container">
+    <div class="row mb-3">
+      <div class="col">
+        {/* The page as built lists every package, which is what a search for
+            nothing finds. src/scripts/package-search.ts narrows it to the
+            query in the address, and rewrites the heading and the count to
+            match. */}
+        <h1 data-search-heading>All Packages</h1>
+        <SearchForm />
+        {
+          packages.length === 0 ? (
+            <p class="text-muted">No packages are listed yet.</p>
+          ) : (
+            <>
+              <p class="text-muted" data-search-count>{count}</p>
+              <PackageList packages={packages} />
+            </>
+          )
+        }
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import "../scripts/package-search.ts";
+  </script>
+</Layout>
