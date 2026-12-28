@@ -148,7 +148,7 @@ h4, .h4 {
 /* ---- Packages ---------------------------------------------------------- */
 
 /* The menu is three columns: the brand, the search field, and the end of the
-   bar, which holds the theme toggle and on the front page a link before it.
+   bar, which holds two links and the theme toggle.
    The outer two share what the field leaves, so the field sits in the middle of
    the bar whatever is on either side of it. On the front page, whose menu has
    no field, the middle column is simply empty. On a phone the outer columns

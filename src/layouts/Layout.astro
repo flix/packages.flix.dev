@@ -107,7 +107,7 @@ const ogImageURL = new URL('/og.png', Astro.site);
           <div class="container-fluid">
             <a class="navbar-brand d-flex align-items-center gap-2" href="/">
               <FlixMark size={24} inverted />
-              Package Index
+              Packages
             </a>
             {/* The one difference between the two menus. The landing page has
                 the search field in its body, as the first thing on the page;
@@ -121,9 +121,14 @@ const ogImageURL = new URL('/og.png', Astro.site);
               )
             }
             <div class="menu-end d-flex align-items-center gap-3">
-              {/* Only on the landing page, and not on a phone, where the bar
-                  has no room for it: the page says the same under the menu. */}
-              {landing && <a class="menu-link text-nowrap d-none d-sm-block" href="/publish/">Add your package</a>}
+              {/* On every page, but only where the bar has room for them
+                  beside what else it holds: the landing page has no search
+                  field in its bar, so it can show them on a narrower screen. */}
+              <div class={'align-items-center gap-3 d-none ' + (landing ? 'd-sm-flex' : 'd-md-flex')}>
+                <a class="menu-link text-nowrap" href="/publish/">Add your package</a>
+                <div class="vr text-white opacity-50"></div>
+                <a class="menu-link text-nowrap" href="/packages/">All Packages</a>
+              </div>
               <button
                 class="btn btn-sm theme-toggle d-flex align-items-center"
                 type="button"
