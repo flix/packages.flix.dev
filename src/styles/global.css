@@ -222,6 +222,14 @@ h4, .h4 {
     background-color: rgba(var(--bs-primary-rgb), 0.2);
 }
 
+/* The note on the front page that says the index is new. Loud on purpose, and
+   the same in both themes. White on the pink end, the weaker of the two, is
+   4.5:1. */
+.launch-note {
+    background-image: linear-gradient(90deg, var(--bs-indigo), var(--bs-pink));
+    color: #fff;
+}
+
 /* A card on the front page is one link, stretched over all of it. It is
    tinted to stand off the page it sits on, with Bootstrap's own subtle fill so
    that the dark theme has one too. The border takes the colour of a link under
