@@ -1,7 +1,8 @@
 // The search results on /search/. The build renders every package into the
-// page, so this only hides the ones that do not match the query in the address
-// and puts the rest in order of relevance. A visitor without scripts, or with
-// no query, gets the whole list.
+// page, out of view, so this only hides the ones that do not match the query in
+// the address, puts the rest in order of relevance, and shows the result. With
+// no query there is nothing to do: the page itself sends the visitor on to the
+// list of all packages.
 
 const list = document.querySelector<HTMLElement>("[data-package-results]");
 const query = new URLSearchParams(location.search).get("q")?.trim() ?? "";
@@ -60,4 +61,7 @@ if (list && query) {
   }
   // The field starts out empty on every load; it should say what was searched.
   if (input) input.value = query;
+
+  const results = document.querySelector<HTMLElement>("[data-search-results]");
+  if (results) results.hidden = false;
 }

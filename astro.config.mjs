@@ -11,6 +11,8 @@ export default defineConfig({
   },
   integrations: [
     icon(),
-    sitemap()
+    // The search page has nothing of its own to index: it is the results of
+    // whatever query its address carries.
+    sitemap({ filter: (page) => !page.endsWith('/search/') })
   ]
 });

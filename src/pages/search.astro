@@ -2,31 +2,40 @@
 import Layout from '../layouts/Layout.astro';
 import PackageList from '../components/PackageList.astro';
 import { packages } from '../lib/packages';
-
-const count = packages.length === 1 ? '1 package' : packages.length + ' packages';
 ---
 <Layout
   title="Search | Flix Packages"
-  description="Search the packages for the Flix programming language, or browse all of them."
+  description="Search the packages for the Flix programming language."
+  noindex
 >
   <div class="container">
     <div class="row mb-3">
       <div class="col">
-        {/* The page as built lists every package, which is what a search for
-            nothing finds. src/scripts/package-search.ts narrows it to the
-            query in the address, rewrites the heading and the count to match,
-            and puts the query back in the search field of the menu. */}
-        <h1 data-search-heading>All Packages</h1>
-        {
-          packages.length === 0 ? (
-            <p class="text-muted">No packages are listed yet.</p>
-          ) : (
-            <>
-              <p class="text-muted" data-search-count>{count}</p>
-              <PackageList packages={packages} />
-            </>
-          )
-        }
+        {/* A search for nothing is a request for everything, and the list of
+            all packages is the page for that. is:inline so that it runs where
+            it stands, before any of the page below it is drawn. */}
+        <script is:inline>
+          if (!(new URLSearchParams(location.search).get("q") ?? "").trim()) {
+            location.replace("/packages/");
+          }
+        </script>
+
+        <h1 data-search-heading>Search Results</h1>
+        <noscript>
+          <p>
+            Searching needs JavaScript. Without it, <a href="/packages/">all packages</a> are
+            listed on a page of their own.
+          </p>
+        </noscript>
+
+        {/* Every package is in the page, out of view. src/scripts/package-search.ts
+            keeps the ones that match the query in the address, puts them in
+            order, writes the heading and the count to match, and only then
+            shows the result, so that the whole list is never seen first. */}
+        <div data-search-results hidden>
+          <p class="text-muted" data-search-count></p>
+          <PackageList packages={packages} />
+        </div>
       </div>
     </div>
   </div>
