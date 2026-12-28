@@ -50,6 +50,15 @@ const readme =
   pkg.readme &&
   (await renderReadme(pkg.readme.text, { id: pkg.id, tag: release.tag, path: pkg.readme.path }));
 
+// The file the README was read from, at the release it was read at.
+const readmeURL =
+  pkg.readme &&
+  repositoryURL(pkg.id) +
+    '/blob/' +
+    encodeURIComponent(release.tag) +
+    '/' +
+    pkg.readme.path.split('/').map(encodeURIComponent).join('/');
+
 const dependencyCount =
   release.dependencies.length + release.mavenDependencies.length + release.jarDependencies.length;
 
@@ -264,7 +273,13 @@ const shortURL = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/,
       <div class="col-lg-8 mb-3">
         {
           readme ? (
-            <article class="readme" set:html={readme} />
+            <section class="card readme-frame" aria-label="README">
+              <div class="card-header d-flex align-items-center gap-2 small">
+                <Icon name="octicon:book-16" class="text-muted" />
+                <a href={readmeURL}>{pkg.readme?.path}</a>
+              </div>
+              <article class="card-body readme" set:html={readme} />
+            </section>
           ) : (
             <p class="text-muted">This package has no README.</p>
           )

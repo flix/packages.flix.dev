@@ -282,6 +282,19 @@ h4, .h4 {
     margin-top: 0;
 }
 
+.readme > :last-child {
+    margin-bottom: 0;
+}
+
+/* The README is the project's own words and not the site's, so it sits in a
+   frame that is headed by the file it came from and tinted to set it apart from
+   the page. Code inside the frame takes the colour of the page instead: the
+   tint it has elsewhere is too close to the frame's own to show against it. */
+.readme-frame {
+    --bs-card-bg: var(--bs-tertiary-bg);
+    --flix-bg-code: var(--bs-body-bg);
+}
+
 /* A step down from the page's own headings: the page already has an <h1>, the
    name of the package, and the README's title should not outweigh it. */
 .readme h1 {
