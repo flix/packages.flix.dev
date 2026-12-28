@@ -4,7 +4,15 @@ import Layout from '../layouts/Layout.astro';
 import PackageCard from '../components/PackageCard.astro';
 import SearchForm from '../components/SearchForm.astro';
 import Topics from '../components/Topics.astro';
-import { latest, packages, topics, totalDownloads, type Package } from '../lib/packages';
+import {
+  justUpdated,
+  listPath,
+  mostDownloaded,
+  newest,
+  packages,
+  ranked,
+  topics,
+} from '../lib/packages';
 
 // How many packages a column shows, and how many tags the page does.
 const LIMIT = 5;
@@ -17,27 +25,14 @@ const popularTopics = [...topics]
   .sort((a, b) => carriers(b) - carriers(a) || a.localeCompare(b))
   .slice(0, TAG_LIMIT);
 
-// When a package was first released. Its releases are in order of version,
-// which need not be the order they were published in, so the earliest is
-// looked for rather than taken from the end.
-const firstReleased = (pkg: Package) =>
-  Math.min(...pkg.releases.map((release) => Date.parse(release.publishedAt)));
-
-// When the version on the card was released.
-const lastReleased = (pkg: Package) => Date.parse(latest(pkg).publishedAt);
-
-// The top of the list, largest first, and by name among equals so that the
-// order is the same in every build.
-const ranked = (by: (pkg: Package) => number) =>
-  [...packages].sort((a, b) => by(b) - by(a) || a.id.localeCompare(b.id)).slice(0, LIMIT);
-
-// A card shows the newest version of its package, except where the column is
-// ranked by a figure of its own.
-const columns = [
-  { title: 'New Packages', packages: ranked(firstReleased), stat: 'version' },
-  { title: 'Most Downloaded', packages: ranked(totalDownloads), stat: 'downloads' },
-  { title: 'Just Updated', packages: ranked(lastReleased), stat: 'version' },
-] as const;
+// One column for each order, holding the top of it. A card shows the newest
+// version of its package, except where the column is ranked by a figure of its
+// own.
+const columns = [newest, mostDownloaded, justUpdated].map((order) => ({
+  order,
+  packages: ranked(packages, order).slice(0, LIMIT),
+  stat: order === mostDownloaded ? ('downloads' as const) : ('version' as const),
+}));
 ---
 <Layout
   landing
@@ -80,12 +75,19 @@ const columns = [
                 </div>
               )}
 
-              {/* The same packages three times, in three orders. The search
-                  page is where all of them are listed. */}
+              {/* The same packages three times, in three orders. The heading of
+                  a column links to the whole list in its order. */}
               <div class="row gy-4">
                 {columns.map((column) => (
                   <div class="col-lg-4">
-                    <h2 class="h5">{column.title}</h2>
+                    <h2 class="h5">
+                      <a
+                        class="link-body-emphasis link-underline-opacity-0 link-underline-opacity-100-hover"
+                        href={listPath(column.order)}
+                      >
+                        {column.order.title}
+                      </a>
+                    </h2>
                     <ul class="list-unstyled d-grid gap-2 mb-0">
                       {column.packages.map((pkg) => (
                         <PackageCard pkg={pkg} stat={column.stat} />

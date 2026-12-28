@@ -94,6 +94,69 @@ export const latest = (pkg: Package): Release => pkg.releases[0]!;
 export const totalDownloads = (pkg: Package): number =>
   pkg.releases.reduce((sum, release) => sum + release.downloads, 0);
 
+/**
+ * When `pkg` was first released. Its releases are in order of version, which
+ * need not be the order they were published in, so the earliest is looked for
+ * rather than taken from the end.
+ */
+export const firstReleased = (pkg: Package): number =>
+  Math.min(...pkg.releases.map((release) => Date.parse(release.publishedAt)));
+
+/** When the newest version of `pkg` was released. */
+export const lastReleased = (pkg: Package): number => Date.parse(latest(pkg).publishedAt);
+
+/** An order the site lists packages in. */
+export interface Order {
+  /** What the order is called in an address: /packages/<key>/. */
+  key: string;
+  /** What it is called on a page. */
+  title: string;
+  compare: (a: Package, b: Package) => number;
+}
+
+// By name, whatever the case of its letters, and the same on every machine
+// that builds the site.
+const byName = (a: Package, b: Package) =>
+  a.id.localeCompare(b.id, 'en', { sensitivity: 'base' });
+
+// Largest first, and by name among equals so that the order is the same in
+// every build.
+const largestFirst = (by: (pkg: Package) => number) => (a: Package, b: Package) =>
+  by(b) - by(a) || byName(a, b);
+
+export const alphabetical: Order = { key: 'name', title: 'Alphabetical', compare: byName };
+
+export const newest: Order = {
+  key: 'new',
+  title: 'New Packages',
+  compare: largestFirst(firstReleased),
+};
+
+export const mostDownloaded: Order = {
+  key: 'downloads',
+  title: 'Most Downloaded',
+  compare: largestFirst(totalDownloads),
+};
+
+export const justUpdated: Order = {
+  key: 'updated',
+  title: 'Just Updated',
+  compare: largestFirst(lastReleased),
+};
+
+/** Every order the full list can be read in. The first is the one it is in at /packages/. */
+export const orders: Order[] = [alphabetical, newest, mostDownloaded, justUpdated];
+
+/**
+ * The address of the full list in `order`. The first order is the list as
+ * such, at /packages/, and the others are under it.
+ */
+export const listPath = (order: Order) =>
+  order === orders[0] ? '/packages/' : `/packages/${order.key}/`;
+
+/** Returns `list` in `order`. */
+export const ranked = (list: Package[], order: Order): Package[] => [...list].sort(order.compare);
+
 // GitHub names are case-insensitive, and a manifest may spell a dependency
 // differently from the repository it names.
 const byId = new Map(packages.map((pkg) => [pkg.id.toLowerCase(), pkg]));

@@ -253,6 +253,18 @@ h4, .h4 {
     color: var(--bs-success);
 }
 
+/* The links between the orders of the full list. Bootstrap would draw the ones
+   not chosen in its own blue; they are muted instead, and the chosen one is
+   underlined in the Flix red. */
+.order-tabs {
+    --bs-nav-link-color: var(--bs-secondary-color);
+    --bs-nav-link-hover-color: var(--bs-emphasis-color);
+}
+
+.order-tabs .nav-link.active {
+    border-bottom-color: var(--flix-red);
+}
+
 /* A topic is a link that looks like a label. Bootstrap's .badge supplies the
    shape and leaves the colours to these two tokens. */
 .topic {

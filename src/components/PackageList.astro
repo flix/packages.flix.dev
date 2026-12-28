@@ -2,16 +2,23 @@
 import { Icon } from 'astro-icon/components';
 import Topics from './Topics.astro';
 import { formatDate, formatNumber } from '../lib/format';
-import { latest, packagePath, totalDownloads, type Package } from '../lib/packages';
+import {
+  latest,
+  mostDownloaded,
+  packagePath,
+  ranked,
+  totalDownloads,
+  type Order,
+  type Package,
+} from '../lib/packages';
 
 interface Props {
   packages: Package[];
+  /** The order to list them in: the most downloaded first, unless given. */
+  order?: Order;
 }
 
-// Most downloaded first, and by name among equals.
-const packages = [...Astro.props.packages].sort(
-  (a, b) => totalDownloads(b) - totalDownloads(a) || a.id.localeCompare(b.id),
-);
+const packages = ranked(Astro.props.packages, Astro.props.order ?? mostDownloaded);
 ---
 
 {/* One card per package, each the width of the page: what the package is on the

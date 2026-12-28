@@ -1,0 +1,61 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Layout from '../../layouts/Layout.astro';
+import PackageList from '../../components/PackageList.astro';
+import { listPath, orders, packages, type Order } from '../../lib/packages';
+
+// Every package, on one page for each order it can be listed in: /packages/ is
+// alphabetical, and /packages/new/, /packages/downloads/, and
+// /packages/updated/ are the orders of the front page. Pages rather than one
+// page and a script that sorts it: the order is in the address, and the list
+// arrives in it.
+export const getStaticPaths = (() =>
+  orders.map((order) => ({
+    params: { order: order === orders[0] ? undefined : order.key },
+    props: { order },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  order: Order;
+}
+
+const { order } = Astro.props;
+
+const count = packages.length === 1 ? '1 package' : packages.length + ' packages';
+---
+<Layout
+  title={'All Packages, ' + order.title + ' | Flix Packages'}
+  description="Every package for the Flix programming language that is listed here."
+>
+  <div class="container">
+    <div class="row mb-3">
+      <div class="col">
+        <h1>All Packages</h1>
+        {
+          packages.length === 0 ? (
+            <p class="text-muted">No packages are listed yet.</p>
+          ) : (
+            <>
+              <p class="text-muted">{count}</p>
+              {/* The orders, as links from one page of the list to another. */}
+              <ul class="nav nav-underline order-tabs mb-3" aria-label="Order">
+                {orders.map((each) => (
+                  <li class="nav-item">
+                    <a
+                      class={'nav-link' + (each === order ? ' active' : '')}
+                      href={listPath(each)}
+                      aria-current={each === order ? 'page' : undefined}
+                    >
+                      {each.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <PackageList packages={packages} order={order} />
+            </>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</Layout>
