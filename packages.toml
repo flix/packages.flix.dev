@@ -17,6 +17,7 @@ packages = [
     "stephentetley/flix-htmldoc",
     "stephentetley/flix-parsec",
     "stephentetley/flix-pretty",
+    "stephentetley/flix-rosetree",
     "stephentetley/sheetio",
     "w0rxbend/scalachess-flix",
     "wstein/flix-cube-solvers",
