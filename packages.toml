@@ -9,8 +9,17 @@
 # which is what `flix release` publishes. An entry without one is skipped, with a
 # warning, when the site is built.
 packages = [
+    "ababup1192/flix_game_engine",
+    "dpraburaj/weft",
     "flix/extras",
     "flix/jvm",
+    "stephentetley/flix-basicdb",
     "stephentetley/flix-htmldoc",
+    "stephentetley/flix-parsec",
     "stephentetley/flix-pretty",
+    "stephentetley/sheetio",
+    "w0rxbend/scalachess-flix",
+    "wstein/flix-cube-solvers",
+    "y047aka/csv",
+    "zonuexe/flix-miniparse",
 ]
