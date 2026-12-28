@@ -9,11 +9,8 @@ const date = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
 });
 
-// "30 January 2026 at 09:51 UTC".
-const dateTime = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
+// "09:51 UTC".
+const time = new Intl.DateTimeFormat('en-GB', {
   hour: '2-digit',
   minute: '2-digit',
   timeZone: 'UTC',
@@ -34,7 +31,9 @@ export const formatDate = (iso: string) => date.format(new Date(iso));
 
 export const formatShortDate = (iso: string) => shortDate.format(new Date(iso));
 
-export const formatDateTime = (iso: string) => dateTime.format(new Date(iso));
+/** "09:51 UTC on 30 January 2026": the time first, so that it reads after "at". */
+export const formatDateTime = (iso: string) =>
+  `${time.format(new Date(iso))} on ${date.format(new Date(iso))}`;
 
 export const formatNumber = (n: number) => number.format(n);
 

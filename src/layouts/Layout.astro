@@ -136,8 +136,8 @@ const ogImageURL = new URL('/og.png', Astro.site);
           the navbar, which bleeds the other way. */}
       <footer class="mt-4">
         <div class="container">
-          <div class="border-top py-3 small text-muted">
-            Package data read from GitHub on <time datetime={generatedAt}>{formatDateTime(generatedAt)}</time>.
+          <div class="border-top py-3 small text-muted text-end">
+            Page generated at <time datetime={generatedAt}>{formatDateTime(generatedAt)}</time>.
           </div>
         </div>
       </footer>
