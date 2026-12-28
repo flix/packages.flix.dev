@@ -240,6 +240,21 @@ h4, .h4 {
     background-color: rgba(var(--bs-primary-rgb), 0.2);
 }
 
+/* The search field of the front page. Searching is what the page is for, so
+   the field is large, sits in the middle, and has room above and below it. The
+   shadow lifts it off the page a little; Bootstrap replaces it with its own
+   ring while the field has the focus. */
+.landing-search {
+    max-width: 44rem;
+    margin-inline: auto;
+}
+
+/* A step up from Bootstrap's large field, in padding rather than in type. */
+.landing-search .form-control {
+    padding: 0.75rem 1.25rem;
+    box-shadow: var(--bs-box-shadow-sm);
+}
+
 /* The note on the front page that says the index is new. Loud on purpose, and
    the same in both themes. White on the pink end, the weaker of the two, is
    4.5:1. */

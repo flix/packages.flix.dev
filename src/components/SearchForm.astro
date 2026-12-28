@@ -4,9 +4,12 @@ import { packages } from '../lib/packages';
 interface Props {
   /** For the form. Where it sits, and how wide, is up to whoever places it. */
   class?: string;
+  /** A larger field that takes the focus when the page loads, for where
+      searching is the point of the page. */
+  large?: boolean;
 }
 
-const { class: className } = Astro.props;
+const { class: className, large = false } = Astro.props;
 
 const placeholder =
   packages.length === 1 ? 'Search 1 package' : 'Search ' + packages.length + ' packages';
@@ -17,11 +20,12 @@ const placeholder =
     the menu of every page but the front page, which has it in its body. */}
 <form class={className} action="/search/" role="search">
   <input
-    class="form-control"
+    class={'form-control' + (large ? ' form-control-lg' : '')}
     type="search"
     name="q"
     placeholder={placeholder}
     aria-label="Search packages"
     autocomplete="off"
+    autofocus={large}
   />
 </form>

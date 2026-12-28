@@ -6,8 +6,16 @@ import SearchForm from '../components/SearchForm.astro';
 import Topics from '../components/Topics.astro';
 import { latest, packages, topics, totalDownloads, type Package } from '../lib/packages';
 
-// How many packages a column shows.
+// How many packages a column shows, and how many tags the page does.
 const LIMIT = 5;
+const TAG_LIMIT = 10;
+
+// The topics carried by the most packages, and by name among equals. The page
+// calls them tags; a topic is what GitHub calls the same thing.
+const carriers = (topic: string) => packages.filter((pkg) => pkg.topics.includes(topic)).length;
+const popularTopics = [...topics]
+  .sort((a, b) => carriers(b) - carriers(a) || a.localeCompare(b))
+  .slice(0, TAG_LIMIT);
 
 // When a package was first released. Its releases are in order of version,
 // which need not be the order they were published in, so the earliest is
@@ -39,17 +47,21 @@ const columns = [
   <div class="container">
     <div class="row mb-3">
       <div class="col">
-        <h1>Flix Package Index</h1>
         {/* For as long as it is true. A note rather than an alert: nothing
             is wrong, and a screen reader should not interrupt for it. */}
-        <p class="launch-note d-flex align-items-center gap-2 rounded px-3 py-2" role="note">
+        <p class="launch-note d-flex align-items-center gap-2 rounded px-3 py-2 mb-4" role="note">
           <Icon name="mdi:party-popper" size={20} class="flex-shrink-0" aria-hidden="true" />
           <span>
             The package index is brand new! It is just getting started, and more
             packages are on the way.
           </span>
         </p>
-        <p>
+        {/* Not shown: the menu already names the site. Kept for a screen reader,
+            which would otherwise find a page whose headings start at the
+            second level. */}
+        <h1 class="visually-hidden">Flix Package Index</h1>
+        {/* Centred with the search field under it: the two read as one. */}
+        <p class="text-center mt-5 mb-3">
           Packages for the <a href="https://flix.dev/">Flix programming language</a>.
           Add <a href="/new/">your own package</a>.
         </p>
@@ -59,11 +71,12 @@ const columns = [
             <p class="text-muted">No packages are listed yet.</p>
           ) : (
             <>
-              <SearchForm class="mb-3" />
+              <SearchForm class="landing-search mb-5" large />
 
-              {topics.length > 0 && (
-                <div class="mb-3">
-                  <Topics topics={topics} />
+              {popularTopics.length > 0 && (
+                <div class="mb-5">
+                  <h2 class="h5">Popular Tags</h2>
+                  <Topics topics={popularTopics} />
                 </div>
               )}
 
