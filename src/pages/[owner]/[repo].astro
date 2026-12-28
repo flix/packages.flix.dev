@@ -111,13 +111,13 @@ const shortURL = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/,
     <div class="row">
       <div class="col-lg-4">
         <p class="small text-muted mb-1">Install with</p>
-        <Snippet code={'flix install ' + pkg.id} />
+        <Snippet code={'flix install ' + pkg.id} copy />
       </div>
       <div class="col-lg-8">
         <p class="small text-muted mb-1">
           or add to <code>[dependencies]</code> in <code>flix.toml</code>
         </p>
-        <Snippet code={manifestEntry} />
+        <Snippet code={manifestEntry} copy />
       </div>
     </div>
 

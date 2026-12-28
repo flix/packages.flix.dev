@@ -1,15 +1,42 @@
 ---
+import { Icon } from 'astro-icon/components';
+
 interface Props {
   code: string;
+  /** Offer a button that copies the code. For a snippet that is meant to be
+      used as it stands, and not one with a placeholder still to fill in. */
+  copy?: boolean;
 }
 
-const { code } = Astro.props;
+const { code, copy = false } = Astro.props;
 ---
 
 {/* Something to copy into a terminal or a manifest. Not highlighted: it is a
-    line or two, and the colours would say nothing. */}
+    line or two, and the colours would say nothing. The button comes after the
+    text rather than over it, so that a long line scrolls in what is left of the
+    frame and never runs underneath. It is rendered hidden:
+    src/scripts/copy-snippet.ts shows it where it can work. */}
 <div class="code-snippet-frame">
-  <div class="code-snippet-code">
-    <pre>{code}</pre>
+  <div class="code-snippet-code d-flex align-items-start gap-2">
+    <pre class="flex-grow-1">{code}</pre>
+    {
+      copy && (
+        <button
+          class="btn btn-sm snippet-copy"
+          type="button"
+          aria-label="Copy to clipboard"
+          title="Copy to clipboard"
+          data-copy
+          hidden
+        >
+          <Icon name="octicon:copy-16" class="snippet-copy-idle" />
+          <Icon name="octicon:check-16" class="snippet-copy-done" />
+        </button>
+      )
+    }
   </div>
 </div>
+
+<script>
+  import "../scripts/copy-snippet.ts";
+</script>

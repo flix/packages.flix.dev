@@ -210,6 +210,31 @@ h4, .h4 {
     line-height: 1.4;
 }
 
+/* The button that copies a snippet: an icon with no box of its own, quiet until
+   it is pointed at. It is a little taller than a line of code, and the negative
+   margin centres it on the first one without making the frame any taller. */
+.snippet-copy {
+    --bs-btn-padding-x: 0.25rem;
+    --bs-btn-padding-y: 0.25rem;
+    --bs-btn-color: var(--bs-secondary-color);
+    --bs-btn-hover-color: var(--bs-body-color);
+    display: flex;
+    flex: none;
+    margin-top: -0.2rem;
+    border: 0;
+}
+
+/* Both icons ship, and the attribute the script sets for a moment after a
+   copy picks between them. */
+.snippet-copy:not([data-copied]) .snippet-copy-done,
+.snippet-copy[data-copied] .snippet-copy-idle {
+    display: none;
+}
+
+.snippet-copy[data-copied] {
+    color: var(--bs-success);
+}
+
 /* A topic is a link that looks like a label. Bootstrap's .badge supplies the
    shape and leaves the colours to these two tokens. */
 .topic {
