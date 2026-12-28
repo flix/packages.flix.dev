@@ -10,4 +10,7 @@
 # warning, when the site is built.
 packages = [
     "flix/extras",
+    "flix/jvm",
+    "stephentetley/flix-htmldoc",
+    "stephentetley/flix-pretty",
 ]
