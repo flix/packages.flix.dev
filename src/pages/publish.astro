@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Snippet from '../components/Snippet.astro';
-import { BOOK, PACKAGE_LIST, SITE_REPO } from '../lib/site';
+import { BOOK, PACKAGE_LIST } from '../lib/site';
 ---
 <Layout
   title="Publishing a Package | Flix Packages"
@@ -14,28 +14,28 @@ import { BOOK, PACKAGE_LIST, SITE_REPO } from '../lib/site';
       <div class="col-lg-9 col-xxl-8">
         <h1>Publishing a Package</h1>
         <p>
-          A package is published on GitHub with the <code>release</code> command,
-          as described
-          in <a href={BOOK + '/publishing-a-package.html'}>Publishing a Package</a> in
-          the Flix documentation. Anyone can then add it to a project
-          with <code>flix install &lt;owner&gt;/&lt;repo&gt;</code>.
+          As described
+          in <a href={BOOK + '/publishing-a-package.html'}>Publishing a Package</a>,
+          a package is published on GitHub with the <code>release</code> command.
         </p>
+        <p>Anyone can then add it to a project with:</p>
+        <Snippet code={'flix install <owner>/<repo>'} />
 
         <h2 class="h4 mt-4">Listing a Package</h2>
         <p>
-          Listing is optional: this site does not host packages, and Flix does
-          not consult it. To list a published package, add its repository
-          to <a href={PACKAGE_LIST}><code>packages.toml</code></a> in
-          the <a href={SITE_REPO}>source of this site</a> and open a pull request:
+          When a package has been published, you can add it to the package
+          index (this website) by opening a pull request that adds its
+          repository to <a href={PACKAGE_LIST}><code>packages.toml</code></a>:
         </p>
         <Snippet code={'packages = [\n    "flix/extras",\n    "<owner>/<repo>",\n]'} />
-        <p>
-          The package appears once the pull request is merged and the site is
-          built again, provided it has a release that holds
-          both <code>package.fpkg</code> and <code>flix.toml</code>, as
-          the <code>release</code> command publishes. Once it is listed, new
-          releases show up by themselves.
-        </p>
+        {/* What the index shows of a package and reads from its repository. */}
+        <p>On GitHub, be sure to:</p>
+        <ul>
+          <li>Fill out the project description.</li>
+          <li>Add tags, which GitHub calls topics.</li>
+          <li>Add a README.</li>
+          <li>Choose a licence.</li>
+        </ul>
       </div>
     </div>
   </div>
