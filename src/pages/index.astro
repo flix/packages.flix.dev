@@ -3,7 +3,6 @@ import Layout from '../layouts/Layout.astro';
 import PackageCard from '../components/PackageCard.astro';
 import Topics from '../components/Topics.astro';
 import { latest, packages, topics, totalDownloads, type Package } from '../lib/packages';
-import { BOOK } from '../lib/site';
 
 const placeholder =
   packages.length === 1 ? 'Search 1 package' : 'Search ' + packages.length + ' packages';
@@ -40,10 +39,8 @@ const columns = [
       <div class="col">
         <h1>Flix Packages</h1>
         <p>
-          Libraries for the <a href="https://flix.dev/">Flix programming language</a>.
-          A Flix package is published on GitHub and named by its repository. Add
-          one to a project with <code>flix install &lt;owner&gt;/&lt;repo&gt;</code>,
-          as described in <a href={BOOK + '/using-dependencies.html'}>Using Dependencies</a>.
+          Packages for the <a href="https://flix.dev/">Flix programming language</a>.
+          Add <a href="/about/">your own package</a>.
         </p>
 
         {
@@ -73,7 +70,7 @@ const columns = [
                   holds all of them and hides those past its limit, so that
                   src/scripts/package-filter.ts can bring up a match from
                   further down than the column shows. */}
-              <div class="row gy-4 mb-3" data-package-columns>
+              <div class="row gy-4" data-package-columns>
                 {columns.map((column) => (
                   <div class="col-lg-4">
                     <h2 class="h5">{column.title}</h2>
@@ -85,14 +82,10 @@ const columns = [
                   </div>
                 ))}
               </div>
-              <p class="text-muted" data-package-none hidden>No package matches the search.</p>
+              <p class="text-muted mb-0" data-package-none hidden>No package matches the search.</p>
             </>
           )
         }
-
-        <p class="small text-muted mb-0">
-          Is a package missing? <a href="/about/">Get it listed</a>.
-        </p>
       </div>
     </div>
   </div>
