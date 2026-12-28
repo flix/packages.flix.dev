@@ -2,23 +2,18 @@
 import Layout from '../layouts/Layout.astro';
 import Snippet from '../components/Snippet.astro';
 import { BOOK, PACKAGE_LIST, SITE_REPO } from '../lib/site';
+
+// At /new/, which cannot be the name of an owner -- GitHub keeps the word for
+// itself -- so no owner page can ever want the same address.
 ---
 <Layout
-  title="Flix Packages | About"
+  title="Publishing a Package | Flix Packages"
   description="How to publish a Flix package on GitHub and, separately, how to get it listed on packages.flix.dev."
 >
   <div class="container">
     <div class="row mb-3">
       <div class="col-lg-9">
-        <h1>About</h1>
-        <p>
-          Flix uses GitHub as its package repository. Publishing a package and
-          listing it here are two separate things, and only the first is needed:
-          a published package can be found and used by anyone, listed here or
-          not.
-        </p>
-
-        <h2 class="h4 mt-4">Publishing a Package</h2>
+        <h1>Publishing a Package</h1>
         <p>
           A package is published on GitHub with the <code>release</code> command,
           as described
